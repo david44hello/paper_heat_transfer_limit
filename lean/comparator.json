@@ -1,0 +1,40 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "HeatLimit.Paper.lemma_3_1",
+    "HeatLimit.Paper.theorem_3_2",
+    "HeatLimit.Paper.proposition_3_3",
+    "HeatLimit.Paper.proposition_3_3_conduction",
+    "HeatLimit.Paper.theorem_4_1",
+    "HeatLimit.Paper.trial_functions_fit",
+    "HeatLimit.Paper.appendix_A_constants",
+    "HeatLimit.Paper.temperature_range",
+    "HeatLimit.Paper.start_does_not_matter",
+    "HeatLimit.Paper.theorem_5_1",
+    "HeatLimit.Paper.theorem_5_2",
+    "HeatLimit.Paper.theorem_5_2_factor",
+    "HeatLimit.Paper.theorem_5_2_monotone",
+    "HeatLimit.Paper.eight_times_the_power",
+    "HeatLimit.Paper.corollary_6_1",
+    "HeatLimit.Paper.corollary_6_2",
+    "HeatLimit.Paper.corollary_6_2_without_power",
+    "HeatLimit.Paper.corollary_6_3_a",
+    "HeatLimit.Paper.corollary_6_3_b",
+    "HeatLimit.Paper.corollary_6_4",
+    "HeatLimit.Paper.corollary_6_5",
+    "HeatLimit.Paper.proposition_6_6",
+    "HeatLimit.Paper.proposition_6_6_convection",
+    "HeatLimit.Paper.large_Ra",
+    "HeatLimit.Paper.example_without_edges",
+    "HeatLimit.Paper.example_with_a_rim",
+    "HeatLimit.Paper.example_two_plates"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
