@@ -1,0 +1,727 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem,graphicx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Eight Times the Power at Most Doubles the Proven Limit on the Heat a Flow Can Take from a Wall},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\setlength{\belowcaptionskip}{6pt}
+
+\title[A limit on the heat a flow can take from a wall]{Eight Times the Power at Most Doubles the Proven Limit on the Heat a Flow Can Take from a Wall}
+\author{Dave Goel}
+\subjclass[2020]{Primary 76R05; Secondary 80A19, 76R10, 76M30}
+\keywords{heat transfer, upper bounds, background method, incompressible flow, turbulent convection, heat exchangers, friction factor, Stanton number, natural convection}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25605708}{December 24, 2026, 15:55 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/QFTLP.QGQFJ}{mathpreprints.org/QFTLP.QGQFJ}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Boilers, engines and computer chips use fluids to carry heat from walls. Stronger flow usually helps but costs power. We know of no general law on how good a surface can be. Here we prove one for walls that may be curved and have edges, as in ducts, fins and tubes. Left out are some shapes, such as free corners, and openings or cold walls that touch the warm ones. In every incompressible flow past such walls at rest, without slip, laminar or turbulent, forced or buoyant, the heat that walls of area $A$ give off per time is, in the long-time mean, at most $0.63\,K\rho cD\,(\alpha A^2P/\mu)^{1/3}$. The explicit factor $K$, finite for $P>0$, corrects for edges, curvature and nearby openings or cold walls. It is close to 1 for thin thermal layers. $D$ is the temperature difference between these walls and the entering fluid, the coldest part of the device, $P$ the mean power dissipated by the flow, and $\mu$, $\alpha$ and $\rho c$ are the constant viscosity, thermal diffusivity and heat capacity per volume. Frictional heat and conduction through outlets are neglected. So the Stanton number, formed with the temperature of the entering fluid, is at most $\frac K2(f/\mathrm{Pr})^{1/3}$, with Fanning's friction factor $f$, formed with $P$, and Prandtl number $\mathrm{Pr}$. For a given device, fluid and temperature difference, eight times the power at most doubles this limit. A law with this exponent was known for two plates. Judging by computed flows, the limit cannot be improved by more than a factor of 3.4: a simple pattern of inlets and outlets close to a wall reaches 30 percent of it, at every power if its size adapts. It gives heat exchangers an absolute scale. On this scale, 554 measurements on tubes, channels, fins and natural convection lie between 0.4 and 7 percent, and below 5 percent for walls covered here. Better surfaces may exist. The same limit holds for dilute passive solutes.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/QFTLP.QGQFJ}{mathpreprints.org/QFTLP.QGQFJ} and \href{https://github.com/david44hello/paper_heat_transfer_limit/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-24, 15:55 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25605708}{doi:10.5281/zenodo.25605708} (latest \href{https://doi.org/10.5281/zenodo.25605707}{25605707}) \textperiodcentered{} \href{https://github.com/david44hello/paper_heat_transfer_limit/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+
+Much of the heat that we use passes at some point from a solid wall to a moving fluid, or back. It does so in the boilers and condensers of power plants, in refrigerators and heat pumps, in engines, chemical works and computers. Moving the fluid costs power. The art of building heat exchangers consists largely in getting more heat for this power, by fins, ribs, narrow channels, jets, and by making the flow turbulent \cite{WebbKim2005,KaysLondon1984}. The success of a surface is judged against other surfaces. We know of no absolute scale. How much heat could the best of all devices take from a wall of a given area, for a given power?
+
+\medskip
+\noindent\textbf{The limit.} Let walls of area $A$ be warmer by $D$ than the fluid that enters a device, and let the flow dissipate the power $P>0$ in the mean over a long time. All entering fluid has one temperature, and all other walls are insulated or as cold as the entering fluid. Heat is conducted out through an opening only where the fluid there is as cold as the entering fluid; elsewhere, as where fluid leaves, such conduction is neglected. Openings and cold walls do not touch the warm walls. If the temperatures are uneven, $D$ is the difference between the highest one of the warm walls and the lowest one of the entering fluid and the other walls (Corollary~\ref{cor:uneven}). For walls of the shapes named in Theorem~\ref{thm:joint} we prove that the heat $Q$ that the warm walls give off per time, in the mean over a long time, obeys
+\begin{equation}
+  Q\;\le\;K\,\rho cD\,\Bigl(\frac{\alpha A^2P}{4\mu}\Bigr)^{1/3}.
+  \label{eq:headline}
+\end{equation}
+For a short time more heat can flow, for example just after the walls have been warmed. For a given flow, the temperatures at the start do not matter for the mean. The number $K$ is the smallest value of an explicit formula. It is finite for every $P>0$, and close to 1 if the thermal layer at the wall is thin. It contains the corrections for edges, curvature and nearby openings or cold walls. The fluid enters only through its viscosity $\mu$, its thermal diffusivity $\alpha$ and its heat capacity per volume $\rho c$. Of the velocity we use only that it is free of divergence and vanishes at the walls, that is, the fluid does not slip. It may be laminar or turbulent, steady or pulsed, and driven by pumps, by stirring or by buoyancy. Engineers use the Stanton number $\mathrm{St}$, the friction factor $f$ of Fanning and the Prandtl number $\mathrm{Pr}$. If $\mathrm{St}=Q/(\rho cD\,UA)$ is formed with a reference velocity $U$ and with the entering fluid, and $f=2P/(\rho U^3A)$ with the dissipated power, \eqref{eq:headline} reads
+\begin{equation}
+  \mathrm{St}\;\le\;\tfrac K2\Bigl(\frac f{\mathrm{Pr}}\Bigr)^{1/3}.
+  \label{eq:stintro}
+\end{equation}
+How far $K$ exceeds 1 depends on the size of the device in units of the length
+\begin{equation}
+  \lambda=\frac{\alpha A}{q_*},\qquad q_*=\Bigl(\frac{\alpha A^2P}{4\mu}\Bigr)^{1/3}.
+  \label{eq:lambdaintro}
+\end{equation}
+Section~\ref{sec:setting} lists all hypotheses. Heat made by friction is neglected. The length $\lambda$ is a few micrometres for water at one metre per second in a tube. For heated walls that are flat or bend towards the fluid and have no free edge, $K$ is below 1.01 if openings and cold walls are at least three times as far away as $\lambda$ (Theorem~\ref{thm:main}). Edges of the heated area, such as the two rims of the heated part of a duct, and walls that bend away from the fluid, such as the outside of a tube, raise $K$ by terms with explicit constants. These are small if $\lambda$ is small compared with the size of the heated parts and with their radius of curvature (Theorems~\ref{thm:edges} to \ref{thm:joint}). Some such terms are necessary: a warm sphere much smaller than $\lambda$ gives off heat even to fluid at rest, for which $P=0$. If a wall bends away with a radius $R$ that is not large compared with $\lambda$, the limit still holds, but $K$ is large. Free corners, at which two edges meet, are not covered (Section~\ref{sec:scope}).
+
+\medskip
+\noindent\textbf{Why it is true.} At a wall the fluid is at rest, so heat leaves the wall by conduction. A large flow of heat needs a thin warm layer, and to keep the layer thin, cold fluid must move towards the wall. But the velocity towards the wall is zero at the wall itself. To reach the necessary value within the thin layer, the fluid must be strained, and strain costs power. In a layer of thickness $\lambda$ conduction carries $q\sim\alpha A/\lambda$ (heat divided by $\rho cD$). Cold fluid must arrive with a velocity of about $\alpha/\lambda$, which takes a strain of about $\alpha/\lambda^2$ in the volume $A\lambda$, and therefore a power of about $\mu(\alpha/\lambda^2)^2A\lambda$. Eliminating $\lambda$ gives $q^3\sim\alpha A^2P/\mu$. The proof turns this estimate into an inequality for every flow past the walls that we treat. It multiplies the balance of heat by a fixed profile that falls from the wall like $1-\tanh(s/\lambda)$, with the distance $s$ from the wall. For just this profile the inequality that is needed along each normal of the wall is exact (Lemma~\ref{lem:line}).
+
+\medskip
+\noindent\textbf{What follows.}
+\begin{enumerate}[label=(\alph*),nosep]
+\item For a given device, fluid and temperature difference, eight times the power at most doubles the limit, because $K$ does not grow with $P$. A duty $Q$ that conduction alone cannot supply needs power and area with $A^2P\ge4\mu\,(Q/\rho cD)^3/(\alpha K^3)$, where $K$ still depends on $P$. Corollary~\ref{cor:cost} gives a form of this in which the power does not enter on the right side.
+\item Written with the conductivity $k_{\mathrm f}=\alpha\rho c$ of the fluid, the limit for $K=1$ is \[Q\le D\,\Bigl(\frac{k_{\mathrm f}\rho^2c^2}{4\mu}\Bigr)^{1/3}A^{2/3}P^{1/3}.\] So a single number, $k_{\mathrm f}\rho^2c^2/\mu$, ranks fluids by this limit, as long as $K$ is close to 1. Consider the heat transfer coefficient $Q/(AD)$ at 25~$^\circ$C, atmospheric pressure \cite{Bell2014} and a dissipation of one watt per square metre of wall. Its limit is about $1.4\times10^5$~W\,m$^{-2}$K$^{-1}$ for water, and $8\times10^2$~W\,m$^{-2}$K$^{-1}$ for air.
+\item The ratio of the heat that a device transfers to the limit measures its quality at the power that it uses, without reference to other devices. In the devices that we examine it is at most 7 percent, and below 5 percent for those whose walls the theorems cover (Section~\ref{sec:data}). For the others $q_*$ is a scale and not a proven limit. Engineers compare surfaces of equal area at equal power by the number $\mathrm{St}/f^{1/3}$ \cite{WebbKim2005}. By \eqref{eq:stintro} this number, formed with the entering fluid, cannot exceed $\frac12K\,\mathrm{Pr}^{-1/3}$.
+\item The limit applies to each side of an exchanger in which a wall separates two fluids that exchange heat only through it, and to the transfer of dissolved substances, for which $\alpha$ is replaced by their diffusivity (Corollaries~\ref{cor:uneven} and \ref{cor:mass}).
+\end{enumerate}
+
+\medskip
+\noindent\textbf{What is old and what is new.} Limits on the heat carried by a flow began with natural convection between two plates \cite{Howard1963,Busse1969}. The background method of Doering and Constantin \cite{DoeringConstantin1996} made them rigorous without statistical assumptions. From it comes the method that we use, a trial profile that is subtracted from the temperature. Hassanzadeh, Chini and Doering asked which flow between two plates transports most heat if its mean squared velocity gradient, and with it its power, is given \cite{Hassanzadeh2014}. The answer grows as the power to the exponent $\frac13$. This follows from an upper limit of that form, and from flows with branching patterns that reach the exponent, up to a logarithm in two dimensions \cite{TobascoDoering2017,DoeringTobasco2019} and without it in three \cite{Kumar2022}. Computed three-dimensional flows reach 93 percent of the best known limit for plates \cite{Motoki2018}, whose constant goes back to a computation for plane Couette flow \cite{PlastingKerswell2003} and is smaller than ours. For natural convection between rough plates a limit of the classical form is known, with a constant that depends on the slope of the walls \cite{GoluskinDoering2016}, and in two dimensions for curved walls on which the fluid may slip \cite{BleitnerNobili2024}. Between rotating cylinders the limits that the background method gives for the torque depend on the ratio of the radii \cite{KumarTC2022}. For heat sources inside the fluid there are limits in a disc with a cold rim \cite{Tobasco2022} and, without explicit constants, in insulated domains of any shape \cite{Song2023}. Optimal flows, and optimal shapes of walls, have been computed in several other geometries \cite{Alben2017a,Alben2017b,Alben2024}, among them channels with an inlet and an outlet at given dissipation \cite{Alben2017b,PrabalaAlben2026}. For laminar flow in tubes, patterns that favour heat transfer were found from a variational principle \cite{Meng2005}, and optimal stirring was studied for a fluid that is heated inside and cooled at its wall, a model of a heat exchanger \cite{Marcotte2018}, with an almost matching limit \cite{IyerVan2022}. In engineering, criteria based on friction and heat transfer compare one surface with another \cite{WebbKim2005}. The optimal width of a channel is known for given shapes, at given pressure loss \cite{TuckermanPease1981,BejanSciubba1992} and at given power \cite{Mereu1993}. The combination $(f/\mathrm{Pr})^{1/3}$ also occurs in the approximate formula of L\'ev\^eque for the entrance of a duct, there with a factor that falls with the length \cite{Martin2002}. We know of no earlier limit for curved walls with edges, or for flow through a device. New here are the limit \eqref{eq:headline} with one constant for all walls of Theorem~\ref{thm:joint}, the terms for edges, curvature and nearby openings, the form \eqref{eq:stintro}, and the comparison with devices.
+
+
+\section{Setting}\label{sec:setting}
+
+A fluid of constant viscosity $\mu$, thermal diffusivity $\alpha$ and heat capacity per volume $\rho c$ fills a region $\Omega$ of three-dimensional space, of finite volume, between solid walls. Fluid may enter and leave through openings. A part $G$ of the walls, of area $A>0$, is heated. Let $D>0$ be the temperature of $G$ minus that of the entering fluid, and let $T$ be the temperature above that of the entering fluid, divided by $D$. If nothing enters, the cold walls take the place of the entering fluid here. We use the following hypotheses.
+
+\begin{enumerate}[label=(H\arabic*),leftmargin=3em]
+\item\label{H:flow} \emph{Flow.} The velocity $u(x,t)$ satisfies $\nabla\cdot u=0$ in $\Omega$ and $u=0$ on all walls. Nothing else is asked: the flow may be laminar or turbulent, steady or not, driven by pressure, by buoyancy or by any other force.
+\item\label{H:temp} \emph{Temperature.} $\partial_tT+u\cdot\nabla T=\alpha\Delta T$ in $\Omega$. $T=1$ on $G$. Every other wall is insulated ($\partial_nT=0$) or cold ($T=0$).
+\item\label{H:open} \emph{Openings.} At each moment each point of an opening is an inlet or an outlet. At an inlet $u\cdot n\le0$ and $T=0$; heat may be conducted out there. We call the fluid at the inlets the entering fluid, also where it stands still. At an outlet $u\cdot n\ge0$, and conduction through the opening is neglected ($\partial_nT=0$). An inlet may become an outlet when the flow turns. So one of the two conditions holds also where the flow through an opening stops. Without this, something colder than the entering fluid could draw any amount of heat through an opening at rest.
+\item\label{H:dist} \emph{Distance.} All openings and all cold walls are at a distance of at least $h>0$ from $G$.
+\item\label{H:shape} \emph{Shape.} Up to a set of measure zero, each point of $\Omega$ whose distance $s$ from $G$ is less than $h$ lies on the normal of $G$ at a smooth inner point $y$ of $G$, at the height $s$, and the segment between them lies in $\Omega$. $G$ is flat or bends towards the fluid.
+\item\label{H:mean} \emph{Averages.} $\langle\cdot\rangle$ is the average over a long time. The averages exist, $T$ and $u$ are regular enough for the integrations by parts, and $\int_\Omega T^2$ stays bounded.
+\end{enumerate}
+
+In the coordinates $(y,s)$ of (H5) the volume element is $J(y,s)\,\mathrm ds\,\mathrm dA$ with $J=\prod_i(1-\kappa_is)$, where $\kappa_i\ge0$ are the principal curvatures of $G$, positive if the wall bends towards the fluid. So $J(y,0)=1$, and $J$ does not increase with $s$; beyond the last point for which $y$ is the nearest point of $G$, and from where the normal leaves $\Omega$, for example at an insulated wall, we put $J=0$. A flat heated plate that ends at insulated walls at right angles to it satisfies (H5). So does the inner side of a duct whose cross-section bends towards the fluid or has corners like those of a square, except at the two rims where the heating begins and ends. Section~\ref{sec:edges} treats such rims and other edges, Section~\ref{sec:radius} walls that bend away from the fluid, with and without edges. If the walls, the flow and the temperature repeat along some direction, $\Omega$ may be a single period: the terms at its two sides cancel in all balances below.
+
+Let $e=\frac12(\nabla u+\nabla u^{\mathsf T})$ be the rate of strain and $|e|^2=\sum_{ij}e_{ij}^2$. The quantities in the limit are
+\begin{equation}
+ q=\Bigl\langle\alpha\int_G\partial_nT\,\mathrm dA\Bigr\rangle=\frac{Q}{\rho cD},\qquad
+ P=2\mu\Bigl\langle\int_\Omega|e|^2\,\mathrm dx\Bigr\rangle,\qquad
+ q_*=\Bigl(\frac{\alpha A^2P}{4\mu}\Bigr)^{1/3},\qquad
+ \lambda=\frac{\alpha A}{q_*}.
+ \label{eq:defs}
+\end{equation}
+Here $n$ points out of the fluid, $Q$ is the mean heat per time that $G$ gives to the fluid, and $P$ is the power that viscosity turns into heat. $P$ is what the pumps and other forces must supply: it equals the work of the body forces plus the loss of total pressure $p+\frac12\rho u^2$ between the openings, weighted with the flow, apart from the work of viscous stresses in the openings, which is usually small. This is the balance of mechanical energy, averaged over time, if the kinetic energy stays bounded; the proofs do not use it.
+
+\section{The limit}\label{sec:limit}
+
+\begin{lemma}\label{lem:line}
+Let $k>0$, $0<h\le\infty$, $g(s)=k\operatorname{sech}^2(ks)$, and let $J\ge0$ be a function on $(0,h)$ that does not increase. If $f$ is absolutely continuous on $[0,h)$ and $f(0)=0$, then
+\begin{equation}
+ 2k\int_0^hg\,f^2J\,\mathrm ds\le\int_0^hf'^2J\,\mathrm ds .
+ \label{eq:line}
+\end{equation}
+For $J=1$, $h=\infty$ and $f=\tanh(ks)$ both sides are equal.
+\end{lemma}
+\begin{proof}
+\begin{enumerate}
+\item We may assume that the right side is finite. $F(s)=\tanh(ks)$ satisfies $F'>0$ and $-F''=2kgF$. Since $J$ does not increase, $-(JF')'\ge-JF''=2kgFJ$. If $J$ jumps down, this holds in the sense of measures, and the jumps only help.
+\item Put $f=Fw$. Then $f'^2=F'^2w^2+FF'(w^2)'+F^2w'^2\ge F'^2w^2+FF'(w^2)'$.
+\item Multiply by $J$ and integrate the last term by parts: $\int f'^2J\ge\bigl[JF'f^2/F\bigr]_0^h-\int(f^2/F)(JF')'$.
+\item The end term at $h$ is not negative. At $0$ it vanishes: since $F'/F\le1/s$, $f(s)^2\le s\int_0^sf'^2$ and $J$ does not increase, it is at most $J(s)\int_0^sf'^2\le\int_0^sf'^2J$, which tends to 0 with $s$. With step~1 the claim follows. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+Under (H1)--(H6), for every $k>0$, with $t=\tanh(kh)$,
+\begin{equation}
+ q\le\alpha Ak\,\frac{1-t^2/3}{t}+\frac{P}{12\,\mu\alpha k^2t^2}.
+ \label{eq:finite}
+\end{equation}
+In particular, if $P>0$,
+\begin{equation}
+ q\le\Bigl(\frac{\alpha A^2P}{4\mu}\Bigr)^{1/3}\coth^2\frac h\lambda .
+ \label{eq:main}
+\end{equation}
+\end{theorem}
+\begin{proof}
+\begin{enumerate}
+\item \emph{Trial function.} Let $\phi=1-\tanh(ks)/t$ at the distance $s<h$ from $G$ and $\phi=0$ elsewhere. So $\phi=1$ on $G$, $\phi=0$ on openings and cold walls, and $\partial_s\phi=-g/t$. $\phi$ is continuous and piecewise smooth, so the integrations by parts leave no jump terms. Put $\theta=T-\phi$; then $\theta=0$ on $G$.
+\item \emph{Balance of $T^2$.} Multiply (H2) by $T$, integrate and average. With $T=1$ on $G$,
+ \[\alpha\Bigl\langle\int|\nabla T|^2\Bigr\rangle=q-\tfrac12O,\qquad O=\Bigl\langle\oint T^2\,u\cdot n\Bigr\rangle\ge0 .\]
+ $O$ is taken over the openings. At each of their points $T\,\partial_nT=0$ by (H3), so conduction gives nothing there. $O$ is not negative, because $T=0$ at the inlets.
+\item \emph{Balance weighted with $\phi$.} Multiply (H2) by $\phi$, integrate and average. Insulated walls give nothing, because there $\partial_nT=0$ and $u=0$. So
+ \[q=\alpha\Bigl\langle\int\nabla\phi\cdot\nabla T\Bigr\rangle-\Bigl\langle\int T\,u\cdot\nabla\phi\Bigr\rangle .\]
+\item \emph{Both together.} $\int\phi\,u\cdot\nabla\phi=\frac12\int u\cdot\nabla\phi^2=0$, so $T$ may be replaced by $\theta$ in the last integral. Twice step~3 minus step~2 gives
+ \[q+\tfrac12O=\alpha\int|\nabla\phi|^2-\alpha\Bigl\langle\int|\nabla\theta|^2\Bigr\rangle-2\Bigl\langle\int\theta\,u\cdot\nabla\phi\Bigr\rangle .\]
+\item \emph{First term.} Since $J\le1$, $\alpha\int|\nabla\phi|^2\le\alpha A\,t^{-2}\int_0^hg^2\,\mathrm ds=\alpha Ak\,(1-t^2/3)/t$.
+\item \emph{Last term.} Let $u_n$ be the component of $u$ along the normal through the point. On each normal, $\theta$ and $u_n$ vanish at $s=0$. By the inequality of Cauchy and Schwarz and Lemma~\ref{lem:line} with the volume element $J$ as weight,
+ \[2\Bigl|\Bigl\langle\int\theta\,u\cdot\nabla\phi\Bigr\rangle\Bigr|\le\frac{1}{kt}\,ab,\qquad
+ a^2=\Bigl\langle\int|\nabla\theta|^2\Bigr\rangle,\quad b^2=\Bigl\langle\int(\partial_su_n)^2\Bigr\rangle,\]
+ where the integral in $a^2$ is taken over all of $\Omega$, and that in $b^2$ over the points at a distance less than $h$ from $G$.
+\item $ab/(kt)\le\alpha a^2+b^2/(4\alpha k^2t^2)$. The terms $\alpha a^2$ cancel in step~4.
+\item \emph{Strain.} Normals are straight, so $\partial_su_n=\nu\cdot e\,\nu$ with the unit vector $\nu$ along the normal. The trace of $e$ is $\nabla\cdot u=0$, so the two other diagonal elements add up to $-\nu\cdot e\,\nu$, and $|e|^2\ge\frac32(\nu\cdot e\,\nu)^2$. Hence $b^2\le P/(3\mu)$, and \eqref{eq:finite} follows.
+\item \emph{Choice of $k$.} Take $k=1/\lambda=q_*/(\alpha A)$, that is, $P/(12\mu\alpha k^2)=\frac13\alpha Ak$. Since $t-t^3/3\le\frac23$, the right side of \eqref{eq:finite} is at most $t^{-2}(\frac23+\frac13)\,\alpha Ak=q_*t^{-2}$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\noindent\textbf{Remarks.} (a) The length $\lambda$ is the thickness of the layer in which the proof works. For water at 1~m/s in a tube it is a few micrometres. The factor $\coth^2(h/\lambda)$ is below 1.01 for $h\ge3\lambda$ and below 1.0002 for $h\ge5\lambda$. So if $h$ is a few times $\lambda$ or more, the limit is $q\le q_*$, or $q^3\le\alpha A^2P/(4\mu)$, up to a factor that is close to 1.
+
+(b) Some distance $h$ is necessary. Between a hot and a cold plate with fluid at rest $P=0$, but $q=\alpha A/h$. For $P=0$ and $k\to0$ the limit \eqref{eq:finite} is just this value, so conduction and flow are covered by one formula. The simple form \eqref{eq:main} is poor for very small $P$: it grows without bound as $P\to0$, while \eqref{eq:finite} with the best $k$ tends to $\alpha A/h$. All formulas below that contain $\lambda$ are meant for $P>0$.
+
+(c) The proof does not use a maximum principle for $T$, and it does not use the equation of motion. The equation enters only through the meaning of $P$. The viscosity may vary in space, with $P=2\langle\int\mu(x)|e|^2\rangle$, if $\mu$ in \eqref{eq:main} is its smallest value and this is positive.
+
+(d) In plane flows, with walls at right angles to the plane of the flow, $|e|^2\ge2(\nu\cdot e\,\nu)^2$, and the constant $\frac14$ in \eqref{eq:main} improves to $\frac3{16}$, if $q_*$ and $\lambda$ are formed with $\frac3{16}$ as well.
+
+\begin{proposition}[Share of the heat taken up]\label{prop:share}
+Let (H1)--(H6) hold. Let there be no cold walls, let $0\le T\le1$, and neglect conduction of heat out through the inlets. Let $V>0$ be the mean volume of fluid that leaves per time, and $\varepsilon=q/V$ the mean temperature of the leaving fluid, so that $0\le\varepsilon\le1$. Then the limit \eqref{eq:finite} and, for $P>0$, the limit \eqref{eq:main} hold with the additional factor $1-\varepsilon/2$ on the right side.
+\end{proposition}
+\begin{proof}
+\begin{enumerate}
+\item All heat leaves with the fluid, so $q=\langle\oint_{\mathrm{out}}T\,u\cdot n\rangle$, and by Cauchy and Schwarz $q^2\le VO$. So $O\ge\varepsilon q$.
+\item For $0\le c<1$ use $\psi=(1-c)\phi$ in place of $\phi$, and $\theta=T-\psi-c$, which vanishes on $G$. Steps 2 to 8 give $(1-2c)\,q+\frac12O\le(1-c)^2X$, where $X$ is the right side of \eqref{eq:finite}.
+\item With step~1 and $c=\varepsilon/2$: $(1-\varepsilon/2)\,q\le(1-\varepsilon/2)^2X$. \qedhere
+\end{enumerate}
+\end{proof}
+To neglect the conduction out through the inlets is an idealization. Without it, let $\varepsilon$ be the mean temperature of the leaving fluid. Then $q\ge\varepsilon V$ and $O\ge\varepsilon^2V$, and for $q>0$ the same steps give the factor $1-\eta/2$ with $\eta=\varepsilon^2V/q\le1$.
+
+\section{Edges of the heated wall}\label{sec:edges}
+
+At an edge of $G$ there are points near $G$ that lie on no normal, and the limit of Theorem~\ref{thm:main} can fail: a warm disk of radius $a$ in an insulated wall gives off $q=4\alpha a$ to fluid at rest in a half-space. Edges add terms that are small if the layer $\lambda$ is thin. We treat three kinds (coordinates $x,s$ in the plane across the edge):
+\begin{enumerate}[label=(\roman*),nosep]
+\item \emph{rim}: the wall $s=0$ is heated for $x<0$ and insulated for $x>0$;
+\item \emph{square edge}: a solid with an angle of $90^\circ$, both faces heated;
+\item \emph{thin plate}: the plate $s=0$, $x<0$, both faces heated, with fluid all around the edge.
+\end{enumerate}
+Each edge is straight. A rim may also run around a duct of any cross-section allowed by (H5), in a plane at right angles to the walls of the duct. An edge may end at a flat wall at right angles to it, if this wall is insulated, or if it is heated at least up to the distance $4h$ from the edge. Take any point of an edge and the ball of radius $4h$ around it. In this ball there is no opening, no cold wall, no other edge and no other part of the same edge, only the one piece that runs through the point, and all other walls there have the form just described. So all points and lines used in the proof lie in a region of this form. For a rim around a duct less is enough: the duct may be narrow or have corners, if up to the distance $4h$ on both sides of the rim it keeps its cross-section and there is no opening, no cold wall and no other edge. Let $l$ be the total length of the edges.
+
+\begin{theorem}\label{thm:edges}
+Let (H1)--(H6) hold except at such edges, and let $0\le T\le1$. Then for every $k>0$, with $t=\tanh(kh)$,
+\begin{equation}
+ q\le\alpha Ak\,\frac{1-t^2/3}{t}+\frac{P}{12\,\mu\alpha k^2t^2}+\frac{c_1\,\alpha l}{t^2}+\frac{c_2}{2kt}\Bigl(\frac{lP}{\mu}\Bigr)^{1/2},
+ \label{eq:edges}
+\end{equation}
+and in particular, if $P>0$,
+\begin{equation}
+ q\le\bigl(q_*+c_2\,(\alpha l\,q_*)^{1/2}+c_1\,\alpha l\bigr)\coth^2\frac h\lambda ,
+ \label{eq:edgesimple}
+\end{equation}
+with $c_1=0.60$, $c_2=1.18$ for rims, $c_1=0.60$, $c_2=1.44$ for square edges, and $c_1=1.21$, $c_2=7.6$ for thin plates. If several kinds occur, take the largest constants.
+\end{theorem}
+The condition $0\le T\le1$ follows from the maximum principle if heating by friction is neglected, as in (H2), and if it holds at the start. This is no restriction, because for a given flow the start does not matter for $q$, as we show after the proof.
+
+The bracket in \eqref{eq:edgesimple} is $q_*$ times $1+c_2(\lambda l/A)^{1/2}+c_1\lambda l/A$. For water in a tube of 1~cm and a heated length of 1~m, at 1~m/s, it is 1.003.
+
+\begin{proof}
+\begin{enumerate}
+\item \emph{Trial function.} Let $p(z)=1-\tanh z$. Where Theorem~\ref{thm:main} used normals, keep $\phi$. In the region $E$ beyond the edge ($x>0$; for rims and square edges also $s>0$) take $\phi=\max\{0,1-\tanh(kd)/t\}$ with $d=s+x$ for rims and square edges and $d=(s^2+x^2/\gamma^2)^{1/2}$, $\gamma=0.473$, for thin plates. On the border $x=0$ this agrees with $\phi$ over the face $x<0$, and for square edges on $s=0$ with $\phi$ over the other face. For rims, the insulated wall gives nothing in step~3 of the proof of Theorem~\ref{thm:main}. So steps 2 to 4 of that proof hold.
+\item \emph{Splitting.} Outside $E$ steps 5 to 8 apply, with the integrals in $a^2$ and $b^2$ taken outside $E$. In $E$ drop $-\alpha\int|\nabla\theta|^2$ and use $|\theta|\le1$, which holds because $T$ and $\phi$ lie between 0 and 1. So the right side of \eqref{eq:finite} grows by at most
+ \[\alpha\int_E|\nabla\phi|^2+2\Bigl\langle\int_E|u\cdot\nabla\phi|\Bigr\rangle .\]
+ The strain near $G$ may enter here a second time. This is allowed, because each time we bound it by $P$.
+\item \emph{Conduction, rims and square edges.} $|\nabla\phi|^2\le2k^2\operatorname{sech}^4(kd)/t^2$, and $\int_E f(s+x)\,\mathrm dx\,\mathrm ds=\int_0^\infty zf(z)\,\mathrm dz$ per length. So the first term is at most $2\alpha l\,t^{-2}\int_0^\infty z\operatorname{sech}^4z\,\mathrm dz=(\frac43\ln2-\frac13)\,\alpha l/t^2$, and $\frac43\ln2-\frac13=0.591$.
+\item \emph{Flow, rims and square edges.} $\nabla\phi$ is parallel to $m=(1,1)/\sqrt2$, so only $m\cdot u$ enters. Follow the straight line through a point of $E$ in the direction $-m$. It reaches a wall, where $u=0$, after crossing at most the region over the face $x<0$ (or, for a square edge, over the other face). With the length $r$ along the line, $\partial_r(m\cdot u)=m\cdot e\,m$. So $|m\cdot u|\le\int|m\cdot e\,m|\,\mathrm dr$ along the line.
+\item Exchange the order of the integrations on each line. The factor that multiplies $|m\cdot e\,m|$ at $r$ is the integral of $|\nabla\phi|$ over the part of the line in $E$ beyond $r$. It equals the value of $\phi$ where this part begins, because $\phi=0$ from $d=h$ on, and this is at most $p(kd)$, since $1-\tanh(kd)/t\le p(kd)$. The integral of $p(kd)^2$ over all lines is computed in Appendix~\ref{app:edges}. So the square of the factor, integrated over all lines, is at most $2Ml/k^2$ for rims and $3Ml/k^2$ for square edges, with $M=\int_0^\infty z\,p(z)^2\,\mathrm dz=\pi^2/12-\ln2$.
+\item By Cauchy and Schwarz and $(m\cdot e\,m)^2\le\frac23|e|^2$ the second term of step~2 is at most $(2/k)(2Ml)^{1/2}(P/3\mu)^{1/2}$ for rims, and the same with $3M$ for square edges. This is the last term of \eqref{eq:edges} with $c_2=4(2M/3)^{1/2}=1.174$ and $c_2=4M^{1/2}=1.438$.
+\item \emph{Thin plates.} Here the line from a point of $E$ in the direction of $\nabla\phi$ reaches the plate itself, at $x'=-(\gamma^{-2}-1)\,x<0$. Appendix~\ref{app:edges} gives the constants.
+\item \emph{Curved ducts.} If a rim runs around a duct, the volume element is $J(y,s)\le1$, which does not increase with $s$. The height $s$ grows along the lines of step~4, so the factor $J$ can be moved to the lower point, and all bounds remain.
+\item \emph{Ends of edges.} An insulated wall at right angles to the edge changes nothing. If the wall is heated, let $y$ be the distance from it, and put $\min\{d,y\}$ in place of $d$ in $E$. This agrees with $\phi$ over the faces, where the distance from $G$ is $\min\{s,y\}$. The part of $E$ with $y<d$ then belongs to the normals of that wall, with $J=1$ for $y<d$ and $J=0$ beyond. In the other part the lines of step~4 and the segments of step~7 keep $y$, and the factor of step~5 only becomes smaller.
+\item \emph{Several edges.} The regions of different edges do not overlap. The terms $l_i^{1/2}(\int_i|e|^2)^{1/2}$ add up to at most $l^{1/2}(\int|e|^2)^{1/2}$.
+\item With $k=1/\lambda$ we have $(P/\mu)^{1/2}/k=2(\alpha q_*)^{1/2}$. Since $t\le1$, this gives \eqref{eq:edgesimple}. \qedhere
+\end{enumerate}
+\end{proof}
+
+\noindent\textbf{The start does not matter.} Let $w$ be the difference of two solutions with the same flow, the same inlets and outlets and the same temperatures at the walls and in the entering fluid, both as in (H6). Then $w=0$ on $G$, at the cold walls and at the inlets. At the insulated walls and at the outlets $\partial_nw=0$, and at the outlets $u\cdot n\ge0$. So $\frac{\mathrm d}{\mathrm dt}\int w^2\le-2\alpha\int|\nabla w|^2$. So the integral of $\int|\nabla w|^2$ over all times is finite, and its mean over a long time is 0. Step~3 of the proof of Theorem~\ref{thm:main}, applied to $w$, gives the difference of the two values of $q$ as
+\[\alpha\Bigl\langle\int\nabla\phi\cdot\nabla w\Bigr\rangle-\Bigl\langle\int w\,u\cdot\nabla\phi\Bigr\rangle ,\]
+where $\phi$ is the trial function that belongs to the walls. The first mean is 0 by the inequality of Cauchy and Schwarz. So is the second. Over the faces, Lemma~\ref{lem:line} along the normals bounds it by a constant times $\langle\int|\nabla w|^2\rangle^{1/2}\langle\int|e|^2\rangle^{1/2}$, as in step~6. In $E$ the segments of step~7, taken for all kinds of edges, lead from each point to the heated face, where $w=0$, and the lines of step~4 or the segments of step~7 lead to a wall, where $u=0$. All have bounded length, and for the segments the integral over $\tau$ in step~3 of the part on thin plates in Appendix~\ref{app:edges} is finite. So $\int_Ew^2$ is at most a constant times $\int|\nabla w|^2$, and $\int_E(u\cdot\nabla\phi)^2$ at most a constant times $\int|e|^2$. So both solutions have the same $q$. This holds in the same way for the walls of Theorem~\ref{thm:joint}. There $\phi$ is formed with a distance $h'$. In this argument $\phi$ is only a tool, so we may take $h'<h/2$ and $h'<R/4$. The segments reach at most $3.5\,h'$ beyond a curved edge, and up to this distance the volume element is positive and the planes across the edge do not meet. If the temperature acts on the flow, as in natural convection, another start may lead to another flow. Then the limits hold for each of these flows, with its own $P$.
+
+\section{Walls that bend away from the fluid}\label{sec:radius}
+
+\begin{theorem}\label{thm:radius}
+Let (H1)--(H6) hold, but let $G$ also bend away from the fluid, with principal radii of curvature of at least $R$. Then for every $k>0$ with $S>0$
+\begin{equation}
+ q\le\frac1{S^2}\Bigl(\frac23\,\alpha Ak+\frac{P}{12\,\mu\alpha k^2}\Bigr),\qquad
+ S=\tanh\Bigl(\frac{kh}{1+h/R}\Bigr)-\frac{2\ln2}{kR},
+ \label{eq:radius}
+\end{equation}
+and in particular, if $P>0$ and the bracket is positive,
+\begin{equation}
+ q\le q_*\Bigl(\tanh\frac{h/\lambda}{1+h/R}-\frac{2\ln2\,\lambda}{R}\Bigr)^{-2}.
+ \label{eq:radiussimple}
+\end{equation}
+\end{theorem}
+\begin{proof}
+\begin{enumerate}
+\item Let $\sigma_i\le1/R$ be the principal curvatures counted away from the fluid, so $\sigma_i=-\kappa_i$. Now $J'/J=\sum_i\sigma_i/(1+\sigma_is)$, so $J'/J\le J_R'/J_R$ with $J_R=(1+s/R)^2$, the volume element of a sphere. So $J/J_R$ does not increase, and $J\le J_R$.
+\item Let $\xi(s)=\int_0^s\mathrm ds'/J_R=s/(1+s/R)$ and $g(s)=k\operatorname{sech}^2(k\xi)/J_R^2$. For $F=\tanh(k\xi)$ we have $JF'=k\operatorname{sech}^2(k\xi)\,J/J_R$, so
+ $-(JF')'\ge-(J/J_R)\,(k\operatorname{sech}^2(k\xi))'=2kgFJ$. The proof of Lemma~\ref{lem:line} then gives \eqref{eq:line} with this $g$ and $J$. Here $J$ itself may grow, but near $s=0$ it is bounded and bounded away from 0, and $F'/F\le1/s$ as before, so the end term at 0 vanishes too.
+\item Take $\partial_s\phi=-g/S_0$, $S_0=\int_0^hg\,\mathrm ds$, in the proof of Theorem~\ref{thm:main}. Steps 2 to 8 hold with $t$ replaced by $S_0$ in steps 6 and 7. In step~5, $\int g^2J\,\mathrm ds\le\int g^2J_R\,\mathrm ds\le\int_0^\infty k^2\operatorname{sech}^4(k\xi)\,\mathrm d\xi=\frac23k$.
+\item Since $1/J_R=(1-\xi/R)^2\ge1-2\xi/R$, and $\int_0^\infty z\operatorname{sech}^2z\,\mathrm dz=\ln2$,
+ \[S_0=\int_0^{\xi(h)}k\operatorname{sech}^2(k\xi)\,(1-\xi/R)^2\,\mathrm d\xi\ge\tanh\bigl(k\xi(h)\bigr)-\frac{2\ln2}{kR}=S .\]
+\item With $k=1/\lambda$ the bracket in \eqref{eq:radius} is $q_*$. \qedhere
+\end{enumerate}
+\end{proof}
+It is necessary that the radius enters. A wire much thinner than $\lambda$ does not hold back the fluid in a layer of thickness $\lambda$, and a small sphere of radius $a$ in a large volume of fluid at rest gives off $q=4\pi a\alpha$ with $P=0$.
+
+A round fin on a tube has edges, its edges are curved, and the tube bends away from the fluid. The next theorem covers such walls. It holds for every power, and it contains the limits \eqref{eq:main}, \eqref{eq:edgesimple} and \eqref{eq:radiussimple}. A heated band around a tube is covered too, but not a heated patch with edges that run along the tube, because there the wall is curved in the plane across the edge.
+
+\begin{theorem}[Edges and curvature together]\label{thm:joint}
+Let (H1)--(H6) hold, except that $G$ may have edges of the kinds (i)--(iii) and may bend away from the fluid with principal radii of curvature of at least $R$. An edge may be curved if it lies in a plane and has radii of curvature of at least $R$. The walls then have the forms (i)--(iii) in each plane at right angles to the edge, and they do not twist: they meet the plane of the edge at the same angle all along it. The conditions of Section~\ref{sec:edges} on the ball of radius $4h$ around each point of an edge and on the walls at which edges end hold here too. (For the circular rim of a warm disk of radius $R$ in a flat wall they hold for every $h<R/2$ if nothing else is near, so there the ball asks nothing more.) Up to the distance $4h$ from such a wall the edge is straight. Rims around ducts as in Section~\ref{sec:edges} are allowed too, also if the duct has corners; for them no radius is asked.
+
+If there are edges, let also $0\le T\le1$. Let $k>0$ and $0<h'\le h$, with $h'<R/2$ if there are edges, and let
+\begin{equation}
+ S=\tanh\Bigl(\frac{kh'}{1+h'/R}\Bigr)-\frac{2\ln2}{kR}>0,\qquad
+ b=\Bigl(\frac{1+h'/R}{1-2h'/R}\Bigr)^{1/2}.
+ \label{eq:jointS}
+\end{equation}
+Here $b$ is defined and needed only if there are edges. Then, with $l$, $c_1$ and $c_2$ as in Theorem~\ref{thm:edges},
+\begin{equation}
+ q\le\frac1{S^2}\Bigl(\frac23\,\alpha Ak+\frac{P}{12\,\mu\alpha k^2}+c_1\,\alpha l\Bigr)+\frac{b\,c_2}{2kS}\Bigl(\frac{lP}{\mu}\Bigr)^{1/2}.
+ \label{eq:jointk}
+\end{equation}
+If $G$ has no edges, $l=0$ and the last term is absent. If nothing bends away and all edges are as in Theorem~\ref{thm:edges}, $R=\infty$ and $b=1$. For $P>0$ let $K$ be the smallest value of the right side over all such $k$ and $h'$, divided by $q_*$. So
+\begin{equation}
+ q\le K\,q_* .
+ \label{eq:joint}
+\end{equation}
+$K$ is finite for every $P>0$, and it does not grow with $P$. The choice $k=1/\lambda$ gives
+\begin{equation}
+ K\le\frac{1+b\,c_2\,(\lambda l/A)^{1/2}+c_1\,\lambda l/A}{\Bigl(\tanh\dfrac{h'/\lambda}{1+h'/R}-\dfrac{2\ln2\,\lambda}{R}\Bigr)^{2}}
+ \label{eq:jointsimple}
+\end{equation}
+for every such $h'$ for which the bracket in the denominator is positive. Without edges the numerator is 1. $K$ depends on $h$ and $R$, and the largest values that the hypotheses allow give the smallest $K$.
+\end{theorem}
+\begin{proof}
+\begin{enumerate}
+\item \emph{Trial function.} All hypotheses hold with $h'$ in place of $h$, and we write $h$ for $h'$. Let $g$, $\xi$ and $S_0\ge S$ be as in the proof of Theorem~\ref{thm:radius}, and $\Gamma(s)=\int_0^sg\,\mathrm ds'$. Over the faces take $\phi=1-\Gamma(s)/S_0$, and in $E$ take $\phi=\max\{0,1-\Gamma(d)/S_0\}$ with the $d$ of Theorem~\ref{thm:edges}. Where an edge ends at a heated wall, $\min\{d,y\}$ stands in place of $d$, with the distance $y$ from that wall, and the steps on the ends of edges and on several edges in the proof of Theorem~\ref{thm:edges} apply without change. Outside $E$ the proof of Theorem~\ref{thm:radius} applies. In $E$ we have to bound the two terms of step~2 of the proof of Theorem~\ref{thm:edges}.
+\item \emph{Volume.} Since the edge lies in a plane and the walls do not twist, $x$ and $s$ keep their directions relative to this plane, and $\nabla\phi$ lies in the plane at right angles to the edge. In these planes the volume element, divided by its value at the edge, is $J_E=1+a_1x+a_2s$ with $(a_1^2+a_2^2)^{1/2}\le1/R$. The distance from the edge is at most $d$ in $E$, and at most $(1/\gamma-\gamma)h<2h$ at all points used in the proof. So $J_E\le1+d/R$ in $E$, and $J_E\ge1-2h/R$ at all these points. The planes across the edge do not meet each other there. If a tube around an edge is made thicker until it first touches itself, then its radius is a radius of curvature of the edge, or half the length of a segment that is at right angles to the edge at both ends. The first is more than $2h$. So is the second, because within the distance $4h$ the forms (i)--(iii) contain only one point of the edge in each such plane.
+\item \emph{Substitution.} With $\xi=d/(1+d/R)$ and $w=1-\xi/R$ we have $d=\xi/w$, $1+d/R=1/w$, $\mathrm dd=w^{-2}\,\mathrm d\xi$ and $g=k\operatorname{sech}^2(k\xi)\,w^4$. Here $w\le1$.
+\item \emph{Conduction.} The integral over $z\operatorname{sech}^4z$ in Theorem~\ref{thm:edges} becomes
+ \[\int_0^hd\,g^2\,\Bigl(1+\frac dR\Bigr)\mathrm dd=\int_0^{\xi(h)}k^2\xi\operatorname{sech}^4(k\xi)\,w^4\,\mathrm d\xi ,\]
+ which is not larger. So this term is at most $c_1\alpha l/S_0^2$.
+\item \emph{Flow, rims and square edges.} The factor of step~5 of the proof of Theorem~\ref{thm:edges} is now the integral of $|\nabla\phi|J_E$. It is at most
+ \[\frac1{S_0}\int_d^hg\,\Bigl(1+\frac{d'}R\Bigr)\mathrm dd'=\frac1{S_0}\int_{\xi}^{\xi(h)}k\operatorname{sech}^2(k\xi')\,w'\,\mathrm d\xi'\le\frac{w\,p(k\xi)}{S_0},\]
+ taken where the part in $E$ begins. Its square gives, in place of $M/k^2$,
+ \[\int_0^hd\,w^2p(k\xi)^2\,\mathrm dd=\int_0^{\xi(h)}\frac{\xi\,p(k\xi)^2}{w}\,\mathrm d\xi\le\Bigl(1+\frac hR\Bigr)\frac M{k^2}.\]
+ In the inequality of Cauchy and Schwarz the strain now carries the weight $J_E$, which costs a further factor $1/J_E\le(1-2h/R)^{-1}$. So the term is at most $b\,c_2\,(lP/\mu)^{1/2}/(2kS_0)$.
+\item \emph{Flow, thin plates.} In Appendix~\ref{app:edges}, $N_3/k^2$ is replaced by
+ \[\int_0^hd^3g^2\,\Bigl(1+\frac dR\Bigr)^2\mathrm dd=\int_0^{\xi(h)}k^2\xi^3\operatorname{sech}^4(k\xi)\,w\,\mathrm d\xi\le\frac{N_3}{k^2},\]
+ and the weight costs the same factor $1/J_E$.
+\item \emph{Rims around ducts.} For a duct as in Theorem~\ref{thm:edges}, step~8 of the proof of that theorem applies: $J\le1$ takes the place of $J_E$. The factors $w^4$ and $1/w$ in steps 4 and 5 become $w^5$ and $w$, so the bounds hold with $b=1$.
+\item \emph{Sum.} Since $0<S\le S_0$ and $S\le1$, \eqref{eq:jointk} follows.
+\item \emph{$K$ is finite.} Let $P>0$. For each $h'$ the number $S$ tends to 1 as $k$ grows, so there are always such $k$. The right side of \eqref{eq:jointk} is continuous on the set of allowed pairs $(k,h')$. Since $S\le1$ and $S\le kh'$, it is at least $\frac23\alpha Ak$ and at least $\frac23\alpha A/(kh'^2)$, so also at least their geometric mean $\frac23\alpha A/h'$. It is also at least $q_*/S^2$, because $q_*$ is the smallest value of $\frac23\alpha Ak+P/(12\mu\alpha k^2)$ over all $k$. So it grows without bound along every sequence of allowed pairs on which $k\to\infty$, $k\to0$, $h'\to0$, $S\to0$ or, with edges, $h'\to R/2$, whatever the other quantities do. So it has a smallest value.
+\item \emph{$K$ does not grow with $P$.} Let $m\ge1$, and put $mP$ for $P$ and $m^{1/3}k$ for $k$, with the same $h'$. The four terms in \eqref{eq:jointk} without $S$ grow by the factors $m^{1/3}$, $m^{1/3}$, $1$ and $m^{1/6}$, and $S$ does not fall. So the smallest value grows at most by the factor $m^{1/3}$, and $q_*$ grows just by this factor.
+\item For $k=1/\lambda$ we have $\frac23\alpha Ak+P/(12\mu\alpha k^2)=q_*$ and $(P/\mu)^{1/2}/k=2(\alpha q_*)^{1/2}$. With $S\le1$ this gives \eqref{eq:jointsimple}. \qedhere
+\end{enumerate}
+\end{proof}
+If $\lambda$ is small compared with $h$, with $A/l$ and with $R$, then $h'$ can be chosen so that \eqref{eq:jointsimple} is close to 1. For $\lambda=20$~micrometres, square edges, $R=5$~mm and $A/l=1$~cm, for example, $h'=0.1$~mm gives $K\le1.08$.
+
+If the layer is thick, $K$ is large, but the limit still holds. For $\lambda\ge R/(2\ln2)=0.72\,R$ the choice $k=1/\lambda$ is not allowed, and larger $k$ must be taken. As $P\to0$, $Kq_*$ falls to the greatest lower bound of the right side of \eqref{eq:jointk} for $P=0$, a limit for conduction alone: for fixed $k$ and $h'$ that side does not fall when $P$ grows, and it tends to its value at $P=0$. Without edges this is at most $1.15\,\alpha A/h$ for walls that do not bend away, and about $6.25\,\alpha A/R$ for walls whose radius $R$ is small compared with $h$. The true values are $\alpha A/h$ between two plates and $\alpha A/R$ for a sphere in a large volume of fluid. So wires and particles much thinner than $\lambda$ are covered as well, with a large $K$.
+
+\section{Consequences}\label{sec:consequences}
+
+In this section the walls are as in Theorem~\ref{thm:joint}, $P>0$, and $K$ is the factor in \eqref{eq:joint}. For walls as in Theorem~\ref{thm:main} it is at most $\coth^2(h/\lambda)$. $K$ is close to 1 if $\lambda$ is small compared with $h$, $A/l$ and $R$.
+
+\begin{corollary}[Engineering numbers]\label{cor:numbers}
+Let $U>0$ be any reference velocity, $\mathrm{St}=q/(UA)$ the Stanton number formed with the difference between wall and entering fluid, $f=2P/(\rho U^3A)$ the friction factor formed with the dissipated power, and $\mathrm{Pr}=\mu/(\rho\alpha)$. Then
+\begin{equation}
+ \mathrm{St}\le\tfrac12\,K\,(f/\mathrm{Pr})^{1/3}.
+ \label{eq:stanton}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Put $q=\mathrm{St}\,UA$ and $P=\frac12f\rho U^3A$ into $q^3\le K^3\alpha A^2P/(4\mu)$: $\mathrm{St}^3\le K^3f\rho\alpha/(8\mu)$.
+\end{proof}
+For a tube with the mean velocity $U$ and developed flow, $f$ is the usual friction factor of Fanning. Tables often give Stanton numbers formed with the local or the logarithmic mean of the temperature difference. These are larger and must be converted.
+
+\begin{corollary}[Least cost]\label{cor:cost}
+To take the heat $Q>0$ per time from walls at the temperature difference $D$, power and area must satisfy
+\begin{equation}
+ A^2P\ge\frac{4\mu}{\alpha K^3}\Bigl(\frac{Q}{\rho cD}\Bigr)^3 .
+ \label{eq:cost}
+\end{equation}
+Under the hypotheses of Theorem~\ref{thm:main}, also for $P=0$,
+\begin{equation}
+ A^2P\ge\frac{4\mu}{\alpha}\,q^3\,(t^3+3t^2-3t),\qquad q=\frac{Q}{\rho cD},\quad t=\tanh\frac{qh}{\alpha A}.
+ \label{eq:costq}
+\end{equation}
+\end{corollary}
+\begin{proof}
+The first statement is \eqref{eq:joint}, solved for $P$. For the second put $k=q/(\alpha A)$ into \eqref{eq:finite} and solve for $P$.
+\end{proof}
+On the right side of \eqref{eq:costq} the power no longer enters. The factor in brackets is positive for $q>1.08\,\alpha A/h$ and above 0.97 for $q\ge3\,\alpha A/h$. Fluid at rest can conduct $\alpha A/h$, so a heat much larger than that needs power.
+
+\begin{corollary}[Uneven temperatures, two fluids]\label{cor:uneven}
+\begin{enumerate}[label=(\alph*),nosep]
+\item \emph{Uneven temperatures.} Let the temperatures on $G$, at the inlets and on the walls outside $G$ that are not insulated vary in space and time. These other walls take the place of the cold walls, also in (H4). Let 1 be the highest temperature of $G$ and 0 the lowest one at the inlets and on these other walls, and let all temperatures named here and all temperatures at the start lie between 0 and 1. Let the averages in (H6) also exist for the two solutions with which $T$ is compared in the proof. Then the limits of Theorems~\ref{thm:main} to \ref{thm:joint} hold, with $D$ the difference between the highest temperature of $G$ and that lowest one.
+\item \emph{Two fluids.} Let a wall separate two fluids, and let each side satisfy the hypotheses of the theorem that is used and of (a). In the wall the temperature obeys the equation of heat conduction without a source, and the heat stored in the wall stays bounded. Let heat pass between them only through this wall, let all other walls and the outer rim of this wall be insulated, and let all temperatures at the start lie between the two entering temperatures. Then the limits hold for each side, with its own fluid, area, power and geometry, and with $D$ the difference between the two entering temperatures.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+\begin{enumerate}
+\item Compare $T$ with the solution $T'$ for the same flow, inlets and outlets, with $T'=1$ on $G$ and with the same values as $T$ at the start, at the inlets and at the other walls that are not insulated. $T'-T$ solves (H2), is not negative on $G$ and vanishes at the inlets and at those walls. By the maximum principle $T'\ge T$.
+\item The heat $q$ leaves in three ways: with the fluid, $\langle\oint T\,u\cdot n\rangle$ over all openings, by conduction out through the inlets, $-\langle\alpha\oint_{\mathrm{in}}\partial_nT\rangle$, and in the same way into those walls. Since $T'\ge T$, with equality at the inlets and at those walls, no part is smaller for $T'$. So $q\le q'$.
+\item Now let $T''=1$ on $G$ and $T''=0$ at the inlets and at those walls, again with the same start. Then $T'\ge T''$, with equality on $G$. So $\partial_nT'\le\partial_nT''$ on $G$, and $q'\le q''$. The limits hold for $q''$.
+\item With two fluids, temperature and heat flux are continuous at the faces of the wall, and there is no source of heat. So the maximum principle holds for both fluids and the wall together, and the temperature of the wall lies between the two entering temperatures. For the fluid that is cooled, count temperatures downward. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}[Dissolved substances]\label{cor:mass}
+Let a substance with diffusivity $\alpha$ be dissolved at the concentration $C$ at $G$ and absent in the entering fluid. Let nothing of it pass through the other walls, or let the concentration there be that of the entering fluid. Let it not react in the fluid, so that its concentration obeys (H2) and (H3) as the temperature does. If it does not change $u=0$ at the walls or the viscosity, the amount taken up per time is at most $K\,C\,(\alpha A^2P/(4\mu))^{1/3}$. The same holds for the amount that $G$ absorbs, if the concentration is 0 at $G$ and $C$ in the entering fluid: then $T$ is what is missing from $C$, divided by $C$.
+\end{corollary}
+
+\begin{corollary}[Natural convection]\label{cor:convection}
+Let (H1), (H2) and (H6) hold, and let the fluid fill the space of height $H$ between a hot plate below and a cold plate above, both of area $A$, with insulated side walls at right angles to the plates. Let the flow obey the Boussinesq equations, and let no force but buoyancy do work on it. With the Nusselt number $\mathrm{Nu}=qH/(\alpha A)$ and the Rayleigh number $\mathrm{Ra}$ of these equations, if $\mathrm{Nu}>1$,
+\begin{equation}
+ \mathrm{Nu}\le N\coth^2N,\qquad N=\bigl(\tfrac14(\mathrm{Nu}-1)\,\mathrm{Ra}\bigr)^{1/3}.
+ \label{eq:convection}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Here $h=H$. The kinetic energy stays bounded, because $u=0$ at the plates and $\int T^2$ is bounded. So in the mean the viscosity turns into heat just the work of buoyancy, and this gives $P=\mu\alpha^2A\,(\mathrm{Nu}-1)\,\mathrm{Ra}/H^3$. So $q_*H/(\alpha A)=N$.
+\end{proof}
+For large $\mathrm{Ra}$ this is $\mathrm{Nu}\le\frac12\mathrm{Ra}^{1/2}$ up to small terms, the known form of the limit. The proof uses only one of the two plates. With both, the constant becomes four times smaller.
+
+\begin{proposition}[Both plates]\label{prop:plates}
+Let (H1), (H2) and (H6) hold, and let the fluid fill the space of height $H$ between two flat plates of area $A$ with $T=1$ and $T=0$, with insulated side walls at right angles to the plates, and let any forces drive it. If $P>0$, then
+\begin{equation}
+ \frac{qH}{\alpha A}\le N_2\coth^2N_2,\qquad N_2=\Bigl(\frac{PH^3}{64\,\mu\alpha^2A}\Bigr)^{1/3}.
+ \label{eq:plates}
+\end{equation}
+In natural convection as in Corollary~\ref{cor:convection}, $N_2=\bigl(\frac1{64}(\mathrm{Nu}-1)\,\mathrm{Ra}\bigr)^{1/3}$, and for large $\mathrm{Ra}$ this is $\mathrm{Nu}\le\frac18\mathrm{Ra}^{1/2}$ up to small terms.
+\end{proposition}
+\begin{proof}
+\begin{enumerate}
+\item Put $\Theta=T-\frac12$, so $\Theta=\pm\frac12$ on the plates. Let $s$ be the distance from the nearer plate, $k>0$ and $t=\tanh(kH/2)$. Take $\phi=\pm\frac12\bigl(1-\tanh(ks)/t\bigr)$, with the upper sign in the half next to the hot plate, and $\theta=\Theta-\phi$. Then $\phi$ is continuous, and $\theta=0$ on both plates.
+\item On average the heat $q$ enters at the hot plate and leaves at the cold one. So the balances of $\Theta^2$ and of $\Theta$ weighted with $\phi$ read $\alpha\langle\int|\nabla\Theta|^2\rangle=q$ and $q=\alpha\langle\int\nabla\phi\cdot\nabla\Theta\rangle-\langle\int\Theta\,u\cdot\nabla\phi\rangle$. As in step~4 of the proof of Theorem~\ref{thm:main},
+ \[q=\alpha\int|\nabla\phi|^2-\alpha\Bigl\langle\int|\nabla\theta|^2\Bigr\rangle-2\Bigl\langle\int\theta\,u\cdot\nabla\phi\Bigr\rangle .\]
+\item Now $|\partial_s\phi|=k\operatorname{sech}^2(ks)/(2t)$. The first term is $\frac12\alpha Ak\,(1-t^2/3)/t$. By Lemma~\ref{lem:line} in both halves the last term is at most $ab/(2kt)\le\alpha a^2+b^2/(16\alpha k^2t^2)$, with $a$ and $b$ as in that proof, and $b^2\le P/(3\mu)$. So
+ \[q\le\frac{\alpha Ak}2\,\frac{1-t^2/3}t+\frac P{48\,\mu\alpha k^2t^2}.\]
+\item Take $k=2N_2/H$, that is, $P/(48\mu\alpha k^2)=\frac16\alpha Ak$. Since $t-t^3/3\le\frac23$, the right side is at most $\frac12\alpha Ak/t^2$. \qedhere
+\end{enumerate}
+\end{proof}
+The first proof by a trial profile gave the constant 0.167 \cite{DoeringConstantin1996}. The best one known for large $\mathrm{Ra}$, 0.026, was found by computation \cite{PlastingKerswell2003}.
+
+
+\section{How close can a flow come?}\label{sec:reach}
+
+The limit would be of little use if no flow came near it. We look for simple flows that do.
+
+\medskip
+\noindent\textbf{A wall under a manifold.} Let the whole plane $s=0$ be warm, and let fluid enter and leave through a plane manifold at the height $h$, in alternating stripes or in a pattern of round spots. There are no edges, so Theorem~\ref{thm:main} applies with this $h$, for each period of the pattern, because the terms at its two sides cancel. We take the velocity through the manifold as $v_s=-V\cos(\kappa x)$ for stripes and $v_s=\mp VJ_0(\kappa r)$ for spots, in round cells with $J_1(\kappa r)=0$ at their rim, which are a model of a pattern of spots, with no motion along the manifold. In a slow or very viscous flow the velocity between the planes, and the power $P$, then have closed forms, and only the temperature has to be computed (Appendix~\ref{app:numerics}). Table~\ref{tab:manifold} gives the largest ratio of the heat to $q_*$ that we found when $\kappa$ was varied, for a given height in units of $\lambda$.
+
+\begin{table}[ht]
+\centering\small
+\caption{Warm wall under a manifold at the height $h$. Heat $q$ over $q_*$ for the best pattern found, with the best $\kappa h$ for stripes. The first row is for comparison: fluid at rest between the wall and a plane at the height $h$ that is cold everywhere conducts $\alpha A/h$, which is $\lambda/h$ in units of the same $q_*$. The last row is the limit \eqref{eq:main}.}
+\label{tab:manifold}
+\begin{tabular}{lccccccc}
+\toprule
+$h/\lambda$ & 3 & 4 & 6 & 8 & 12 & 16 & 32\\
+\midrule
+conduction to a cold plane & 0.333 & 0.250 & 0.167 & 0.125 & 0.083 & 0.063 & 0.031\\
+stripes & 0.386 & 0.346 & 0.300 & 0.269 & 0.227 & 0.200 & 0.146\\
+\quad best $\kappa h$ & 1.95 & 1.94 & 2.00 & 2.04 & 2.08 & 2.10 & 2.15\\
+spots (round cells), inflow in the middle & 0.368 & 0.335 & 0.293 & 0.263 & 0.222 & 0.196 & 0.143\\
+spots (round cells), outflow in the middle & 0.391 & 0.343 & 0.294 & 0.263 & 0.222 & 0.196 & 0.143\\
+limit & 1.010 & 1.001 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $h=6\lambda$ the computed heat for a simple pattern of stripes is 30 percent of the limit. Conduction to a plane that is cold everywhere would give 17 percent, and less in our case, where the outlets are not cold. For plane flows such as these the limit itself is lower by the factor $(3/4)^{1/3}$ (remark (d) after Theorem~\ref{thm:main}), and the stripes reach 33 percent of that one. What matters is that this ratio can be had at every power: if the power per area is raised, $\lambda$ shrinks as $(P/A)^{-1/3}$, and a manifold that is closer by the same factor, with a finer pattern, restores the ratio. The stripes solve the equations of a flow without inertia. Theorem~\ref{thm:main} admits them as they are, because it asks only for a velocity without divergence that vanishes at the wall. Flows with inertia do as well: Table~\ref{tab:jets} contains steady solutions of the full Navier--Stokes equations for the Prandtl numbers of water and air, which also reach 30 percent at $h=6\lambda$. They can be had at every power, too. If all lengths shrink in proportion to $\lambda$ and the velocities grow in proportion to $1/\lambda$, the Reynolds number and the P\'eclet number stay the same. So families of flows without body forces, fed through openings, follow the law $q\propto A^{2/3}P^{1/3}$ with 30 percent of the limiting constant. No limit that holds at every power for openings at the distance $6\lambda$ can have other exponents, or a constant smaller by more than a factor of 3.4, as far as computed flows can show it. The price is a small distance. For water at a dissipation of 20~W per square metre, $6\lambda$ is about 9 micrometres. The pressure loss in the ducts that feed the manifold is not counted here.
+
+\medskip
+\noindent\textbf{Farther away.} Openings a few micrometres from a wall are hard to make. Table~\ref{tab:jets} shows how the share of the limit falls when they are farther away. Here the fluid enters and leaves through slots in an insulated lid at the height $h$, the flow is steady, two-dimensional and obeys the Navier--Stokes equations, and the width of the slots, their distance and the flow rate are chosen for the largest heat (Table~\ref{tab:best} in Appendix~\ref{app:numerics} gives them). Inertia helps, because a jet keeps its strength on the way to the wall. In air at $48\lambda$ the best jets that we found still reach 17 percent of the limit. At a dissipation of 20~W per square metre this distance is about 0.6~mm in air.
+
+\begin{table}[ht]
+\centering\small
+\caption{Warm wall under a lid with slots at the height $h$. Largest $q/q_*$ found, for flow without inertia and for the Prandtl numbers of water and air. The first row is $\lambda/h$ as in Table~\ref{tab:manifold}. For air at $48\lambda$ only 5 of 12 starts of the search succeeded (Appendix~\ref{app:numerics}), so larger values may exist there. The Reynolds number, formed with the mean speed in the inlet slot and half the period, is at most 170.}
+\label{tab:jets}
+\begin{tabular}{lcccc}
+\toprule
+$h/\lambda$ & 6 & 12 & 24 & 48\\
+\midrule
+conduction to a cold plane & 0.167 & 0.083 & 0.042 & 0.021\\
+without inertia & 0.300 & 0.226 & 0.165 & 0.119\\
+$\mathrm{Pr}=7$ & 0.300 & 0.228 & 0.173 & 0.137\\
+$\mathrm{Pr}=0.7$ & 0.308 & 0.254 & 0.209 & 0.172\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\medskip
+\noindent\textbf{Two plates.} For the gap between a hot and a cold plate much more is known. Let $\mathrm{Pe}^2$ be the mean squared velocity gradient in units of $\alpha^2/H^4$, with the width $H$ of the gap. The best limit printed for large $\mathrm{Pe}$ is $\mathrm{Nu}-1\le0.0885\,\mathrm{Pe}^{2/3}$ \cite[Fig.~2]{Motoki2018}. In natural convection, where $\mathrm{Pe}^2=(\mathrm{Nu}-1)\,\mathrm{Ra}$, it is the same as $\mathrm{Nu}-1\le0.02634\,\mathrm{Ra}^{1/2}$, which \cite{Motoki2018} take from the computation for plane Couette flow in \cite{PlastingKerswell2003}. Three-dimensional optimal flows were computed with $\mathrm{Nu}-1=0.0821\,\mathrm{Pe}^{2/3}$ \cite{Motoki2018}. Theorem~\ref{thm:main}, applied to one plate, gives $0.63\,\mathrm{Pe}^{2/3}$ for thin layers, and Proposition~\ref{prop:plates}, which uses both plates, gives $0.25\,\mathrm{Pe}^{2/3}$. The best limit is still 2.8 times lower. Our proof counts only the strain along the normals of the wall, but a flow that varies along the wall must be strained in further directions. For other walls we have not found a way to use this.
+
+\medskip
+\noindent\textbf{Edges.} A row of thin warm plates parallel to a stream shows that the edge terms are needed. For plates of the length $L$ at the distance $w$ from each other, in slow flow, with all dissipation counted, also in front of and behind the plates, the largest value of $q/q_*$ is 0.84 for $L=w/2$, but 1.45 for $L=w/5$ and 2.20 for $L=w/10$. At these maxima $\lambda$ is about $0.3w$ to $0.4w$, and the plates are at most about twice as long as $\lambda$. They consist mainly of edges, and Theorem~\ref{thm:edges} leaves much room for them. They show that a term for edges is needed. They do not show how large it must be.
+
+
+\section{How far are real devices from the limit?}\label{sec:data}
+
+We compare the limit with 554 measurements on finned, smooth and rough tubes, narrow channels, fins, pins and natural convection, and with 56 simulations. For each of them we form the ratio $q/q_*$ from the heat, the area, the dissipated power and the difference $D$ between the wall and the \emph{entering} fluid. Table~\ref{tab:data} and Figure~\ref{fig:data} show the result. Appendix~\ref{app:data} works out one row for each kind of data.
+
+\begin{table}[ht]
+\centering\small
+\caption{Heat $q$ taken from the wall, in percent of $q_*$. $n$ is the number of measurements or simulations; all rows of each source for which heat and power are given, or follow, are used. $\mathrm{Re}$ as defined in the source. The last column says \emph{limit} if all conditions of a theorem hold, so that $Kq_*$ is a proven limit. It says \emph{estimate} if the theorems cover these walls but their other conditions hold only nearly, and \emph{scale} if the theorems do not cover the shape, a dimension or a loss of heat is not known, or the density is not constant.}
+\label{tab:data}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrcccl}
+\toprule
+Surface, fluid & Source & $n$ & $\mathrm{Re}/10^3$ or $\mathrm{Ra}$ & $\mathrm{Pr}$ & $100\,q/q_*$ & $q_*$ is\\
+\midrule
+Finned tubes, plain round fins, air & \cite{Unger2020} & 26 & 1.6--6.6 & 0.71 & 3.3--3.8 & scale\\
+Finned tubes, fins with pins, air & \cite{Unger2020} & 52 & 1.6--6.6 & 0.71 & 3.5--6.9 & scale\\
+Natural convection, water & \cite{Nikolaenko2005,Funfschilling2005} & 252 & $1.8\cdot10^7$--$1.2\cdot10^{12}$ & 3.6--5.4 & 1.1--4.6 & estimate\\
+Rough tubes, water & \cite{Dipprey1961,DippreySabersky1963} & 56 & 13.5--514 & 1.2--5.9 & 1.7--2.8 & scale\\
+Smooth tube, water & \cite{Dipprey1961,DippreySabersky1963} & 16 & 24--522 & 1.2--5.9 & 1.7--2.0 & estimate\\
+Natural convection, liquid gallium & \cite{Gallium2024} & 65 & $8.1\cdot10^6$--$1.1\cdot10^9$ & 0.024--0.028 & 0.4--3.9 & scale\\
+Narrow rectangular channels, helium & \cite{Olson1991rect} & 34 & 1.7--27 & 0.66--0.67 & 1.3--1.8 & scale\\
+Tubes of 1~mm, helium & \cite{OlsonGlover1990} & 18 & 3.6--34 & 0.66--0.67 & 1.1--1.5 & scale\\
+Offset strip fins, air & \cite{StripFins2026} & 14 & 0.16--1.1 & 0.71 & 0.7--1.4 & scale\\
+Pin fins, helium & \cite{Olson1991pin} & 21 & 1.0--11 & 0.67 & 0.5--0.7 & scale\\
+\midrule
+Natural convection, simulated & \cite{PandeySreenivasan2021} & 56 & $10^8$--$3\cdot10^{10}$ & 0.005--200 & 0.7--3.9 & limit\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/figure_shares.pdf}
+\caption{Heat taken from the wall in percent of $q_*$, for the 610 rows of Table~\ref{tab:data}. The line at 100 percent is the limit for $K=1$. Filled marks: \emph{limit} or \emph{estimate} in the last column of the table. Open marks: \emph{scale}. Within a line the vertical position has no meaning. The wall under a manifold is the pattern of stripes of Table~\ref{tab:manifold} for $h/\lambda=6$ to 32.}
+\label{fig:data}
+\end{figure}
+
+All measured values lie between 0.4 and 6.9 percent of $q_*$. The highest values belong to bundles of tubes with fins in slow air. They rest on a correction of the pressure loss that the source does not explain; without it they are 2.8 to 4.7 percent. The 2 percent of the smooth tube follow from the known relation between friction and heat. If $\mathrm{St}\,\mathrm{Pr}^{2/3}=f/2$ \cite{ChiltonColburn1934}, with the local difference of temperature in $\mathrm{St}$, the share is $(f^2/\mathrm{Pr})^{1/3}$. For the 16 measurements this is 1.5 to 2.5 percent, and it falls slowly as the flow gets faster, because $f$ does. Roughness of the size of sand grains raises the share of a tube from about 2 percent to at most 2.8 percent: it raises the heat, but also the power. The pin fins transfer much heat for their size, but they take so much power that their shares are the lowest but for some of those with gallium, at most 0.7 percent.
+
+\medskip
+\noindent\textbf{How the ratios were formed.} Where a source leaves a choice, we take the one that makes the ratio larger, except for the heat in~(a). Every row for which the source gives the heat and the warming of the fluid had to pass a balance of heat, within 10 percent for helium, 5 for the strip fins and 30 for the finned tubes. None failed. Two more sources were read and not used: measurements on a finned-tube exchanger \cite{Gedeon1959}, because at least five numbers in its table are misprints, and on microchannels \cite{Monroe2003}, because the balance of heat of its rows with liquid does not close. By the same rules every row from which a share can be formed, 43 of 45 and 63 of 79, stays below 3 percent.
+
+The area $A$ is the area of one plate for natural convection, and the wetted area for the smooth tube and the helium. For the strip fins it is the wetted area of the nominal geometry on the side of the air. For the rough tubes it is the area of a smooth tube with the same diameter, and for the finned tubes the effective area, in which the area of the fins is multiplied by their efficiency. In these two cases the true wetted area is larger, and the share formed with it would be smaller.
+\begin{enumerate}[label=(\alph*),nosep]
+\item \emph{Finned tubes.} $D$ is the temperature of the tube wall minus that of the entering air, and $P$ is the pressure loss times the volume flow. We use the loss that the source calls corrected, which is 16 to 89 percent of the measured one. The heat is the electric heat; the heat found in the air is up to 21 percent larger. The effective area follows from the heat, the heat transfer coefficient and the logarithmic mean temperature difference of the source.
+\item \emph{Strip fins.} Hot air gives off heat to cold water, and $D$ is the difference of the two entering temperatures (Corollary~\ref{cor:uneven}).
+\item \emph{Helium.} The three exchangers were heated on one side by radiation. $D$ is the highest wall temperature measured on the other side minus the inlet temperature. The gas was heated to between 1.1 and 2.6 times its inlet temperature, and in the pin fins it lost up to 40 percent of its pressure. So its density was not constant, although the theorems assume that it is. We use the density at the outlet, with the temperature and the pressure there, in $q$ and $q_*$, and the volume flow at the inlet in $P$. Of the measured pressure difference we subtract the part that accelerates the warming gas, up to 28 percent, because it is not dissipated. For the strip fins, where the air is cooled, inlet and outlet change places. For the helium the ratios are therefore a comparison, not a test.
+\item \emph{Water in tubes.} The Stanton number $\mathrm{St}$ of the source is formed with the local difference of temperature. The tubes were heated uniformly, so the wall is hottest at the end of the heated length $L$, and $1/\mathrm{St}'=1/\mathrm{St}+4L/d$ gives the number $\mathrm{St}'$ for the entering fluid, with the diameter $d$. The friction factor $f$ is that of the author's mean curve through the measurements without heating. One printed Stanton number contradicts the ratio $2\,\mathrm{St}/f$ printed beside it by a third; we use the value that follows from the ratio.
+\item \emph{Natural convection.} $q/q_*=\mathrm{Nu}/N$ with $N$ from Corollary~\ref{cor:convection}, and with $\mathrm{Nu}$ as measured, without correction for the resistance of the plates. In all these cells buoyancy alone does work on the fluid, so the power $P$ follows from $\mathrm{Nu}$ and $\mathrm{Ra}$. This compares with the limit for a single wall, as everywhere in the table. Between two wide plates a limit about seven times lower is known (Section~\ref{sec:reach}). In units of that one these shares are about seven times larger, 3 to 32 percent, formed with the full limit $1+0.0885\,\mathrm{Pe}^{2/3}$. In 52 of the 65 experiments with gallium the cell rotated. This changes the flow, but not the relation between $\mathrm{Nu}$, $\mathrm{Ra}$ and $P$, because the Coriolis force does no work. The centrifugal force is neglected. The numbers of all these papers were taken from their arXiv versions. One measurement stands twice in a table of \cite{Nikolaenko2005} and is counted once.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{How much the choices matter.} The ratio depends on the power only as $P^{-1/3}$ and on the area as $A^{-2/3}$. For the finned tubes the measured loss of pressure gives the 2.8 to 4.7 percent named above. The whole wetted area in place of the effective one gives 2.4 to 5.7 percent, and both together give 2.3 to 3.3 percent. If the grains doubled the area of a rough tube, its share would be lower by a factor of 1.6. For the helium, the density at the mean temperature and the mean pressure in place of our choice lowers each share by 7 to 42 percent of its value. The gas expands on its way, so more volume flows than we count at the inlet. With the mean of the volume flows at inlet and outlet in $P$, each share is lower by 2 to 21 percent of its value, and the highest one of the pin fins is 0.56 percent. None of these changes raises a share. The heat found in the air in place of the electric heat raises some shares of the finned tubes by up to 21 percent of their value, but the highest one would then be 6.7 percent. Errors of measurement are not included.
+
+\medskip
+\noindent\textbf{Where the limit applies.} The layer $\lambda$ is thin in all cases: 12 to 58 micrometres for the finned tubes and at most 1.31 percent of the diameter, the hydraulic diameter, the height of the pins or the height of the cell for the others. In the rough tubes it is at most 9 percent of the height of the grains. In Table~\ref{tab:data} the word \emph{limit} stands only for the simulation. Its side walls are insulated and its fluid has constant properties, so Corollary~\ref{cor:convection} applies. The word \emph{estimate} stands for the convection in water and for the smooth tube. The theorems cover the walls there. For the cells this is Theorem~\ref{thm:main}, with the height of the cell as $h$, and, as in the simulation, $K=1$ to all printed digits. The smooth tube goes on without heating for 49~cm in front of the heated part and for 2.5~cm behind it \cite{Dipprey1961}. Theorem~\ref{thm:edges} with $h=10\lambda$, less than 0.02~mm, gives $K$ between 1.001 and 1.003, because of the two rims.
+
+The other conditions of the theorems hold only nearly in these experiments. The side walls of the cells were made of plastic. By the estimate of the authors they change the heat by 1.7 percent in the smallest cell at its lowest $\mathrm{Ra}$, and by less than a few tenths of a percent in the larger cells \cite{Funfschilling2005}. In the smooth tube at most 0.8 percent of the heat was conducted along the metal to the ends \cite{Dipprey1961}. We estimate what this changes. Let the walls that the theorems take as insulated give the heat $\varepsilon q$ to the fluid and take as much from it. Then the right side in step~4 of the proof of Theorem~\ref{thm:main} contains in addition the mean of $\alpha\int(T-2\phi)\,\partial_nT$ over these walls. For $0\le T\le1$ the factor $T-2\phi$ lies between $-2$ and 1, so this is at most $3\varepsilon q$. In the cells the power changes as well, because it is not measured but follows from the heat, as in the proof of Corollary~\ref{cor:convection}. Let $P_0$ be the power found in this way, and $z$ the height above the lower plate. The equation for $T$, multiplied by $H-z$, integrated and averaged, gives
+\[\Bigl\langle\int u_zT\Bigr\rangle=Hq-\alpha A+\Bigl\langle\alpha\int(H-z)\,\partial_nT\Bigr\rangle ,\]
+with the last integral over the side walls. The power of the buoyant forces is proportional to the left side, and $P_0$ is what follows without the last term. This term lies between $-\varepsilon qH$ and $\varepsilon qH$, so $|P-P_0|\le\varepsilon P_0\,\mathrm{Nu}/(\mathrm{Nu}-1)$. Both changes together give
+\[q\le K\,q_*(P_0)\,\frac{\bigl(1+\varepsilon\,\mathrm{Nu}/(\mathrm{Nu}-1)\bigr)^{1/3}}{1-3\varepsilon} .\]
+For $\varepsilon$ we take the largest correction of the authors, 1.7 percent. This makes the result an estimate and not a proof, because the authors give the change of the measured heat, and not the heat that the walls exchange. All $\mathrm{Nu}$ are above 20, so the last factor is at most 1.06. In the tube the power was measured without heating, so only the first change counts, and with $\varepsilon=0.008$ the factor is below 1.03. With these factors in the limits the shares would be slightly smaller than in the table, not larger.
+
+The theorems also assume constant properties. The Stanton numbers of the tube were extrapolated by their author to equal temperatures of wall and water, so they hold for constant properties. In the cells the lower plate was up to 40~K warmer than the upper one. With the viscosity of water at the lower plate in $q_*$, in place of that at the mean temperature, the shares would be lower by at most 11 percent of their value. The power $P_0$ also rests on a density that is linear in the temperature. The buoyancy of water 20~K warmer than the mean of $40\,^\circ$C is 18 percent larger than that, and the buoyancy of water 20~K colder is 22 percent smaller. If both carry equal parts of the heat, the power is only 2 percent smaller. Even if the cold water carried all of it, the shares would be higher by at most 9 percent of their value, and the highest one would still be 4.6 percent. The other properties of water change less.
+
+An error of 10 percent in the power changes a share by about 3 percent of its value, and an error of 10 percent in the $\mathrm{Nu}$ of natural convection by about 7.
+
+For all other devices $q_*$ is only a scale. The cell with gallium had a side wall of steel in layers of insulation, and the paper does not say how much heat went through it. For the tubes with plain round fins the data set gives neither the thickness of the fins, without which the $K$ of Theorem~\ref{thm:joint} cannot be computed, nor the reason for its correction of the pressure loss. In 52 of the 78 rows of finned tubes the fins carry pins, in 26 of these they are serrated as well, and the strip fins have corners at which edges meet. The theorems do not cover such shapes. For the rough tubes the shape of the grains is not known, and for the helium the density is not constant. The highest share, 6.9 percent, belongs to fins with pins; the tubes with plain round fins reach 3.8 percent.
+
+
+\section{Scope and open questions}\label{sec:scope}
+
+\noindent\textbf{What the limit needs.}
+\begin{enumerate}[label=(\roman*),nosep]
+\item \emph{Walls at rest.} Walls that slide, rotate or scrape the fluid, and walls on which the fluid slips, are not covered. A moving wall can carry fluid to and from the surface without the strain on which the proof rests.
+\item \emph{One incompressible fluid with constant diffusivity.} Boiling, condensation and flows with strong changes of density are not covered. Heat made by friction is neglected.
+\item \emph{The temperature of the entering fluid.} $D$ is the difference between the walls and the entering fluid. In a long exchanger the local difference is smaller, and the local or logarithmic mean used in tables must be converted. Fluid that stands still in an opening must not be colder than the entering fluid, unless no heat is conducted through the opening there.
+\item \emph{A thin layer.} $K$ is close to 1 only if $\lambda$ is small compared with the distance to openings and cold walls, with the size of the heated parts and with the radius of walls that bend away from the fluid. Theorem~\ref{thm:joint} says what happens otherwise. Wires and particles thinner than $\lambda$ are covered, but with a large $K$, so that the limit says little about them.
+\item \emph{Shapes.} Edges of other angles than those of Section~\ref{sec:edges}, corners at which two edges meet, and edges that run along a curved wall are not covered.
+\item \emph{Dissipated power.} $P$ is the power dissipated by the flow in the whole region between the openings that one considers, not the electric power of a pump.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Open Question 1.} What is the best constant for all walls of Theorem~\ref{thm:joint}? If openings may be as near as $6\lambda$, where $K$ exceeds 1 by less than 0.0001 for a flat wall, our computed flows put it between 0.30 and 1 times ours. How fast must it fall if all openings are farther away?
+
+\noindent\textbf{Open Question 2.} The flows that come close to the limit work at a distance of a few $\lambda$ from the wall. Is there a stronger limit if the power that feeds and drains such a device within a given volume is counted?
+
+\noindent\textbf{Open Question 3.} Turbulent water in a smooth tube takes about 2 percent of the limit, and in the measurements of Section~\ref{sec:data} this share falls slowly as the power grows. Can any steady or turbulent flow that obeys the Navier--Stokes equations without body forces, past a large wall whose openings are many $\lambda$ away, keep a fixed share of the limit as the power grows?
+
+\appendix
+
+\section{Constants for edges}\label{app:edges}
+
+All integrals are per unit length of the edge, and $p(z)=1-\tanh z$.
+
+\medskip
+\noindent\textbf{Rims and square edges} (step~5 of the proof of Theorem~\ref{thm:edges}).
+\begin{enumerate}
+\item Label the lines along $m=(1,1)/\sqrt2$ by $x_0=x-s$, and let $r$ be the length along the line from the wall $s=0$. Then $s=r/\sqrt2$, $x=x_0+r/\sqrt2$, $\mathrm dx\,\mathrm ds=\mathrm dx_0\,\mathrm dr/\sqrt2$, and $d=s+x=x_0+\sqrt2\,r$.
+\item For $h=\infty$, $|\nabla\phi|=\sqrt2\,k\operatorname{sech}^2(kd)$, so $\int|\nabla\phi|\,\mathrm dr$ from a point of $E$ to infinity is $p(kd)$ at that point. For finite $h$ it is $1-\tanh(kd)/t$ for $d<h$ and $0$ beyond, which is not larger.
+\item A line with $x_0>0$ lies in $E$ from the wall on. Its factor at $r$ is $p(k(x_0+\sqrt2r))$. A line with $x_0=-a<0$ starts on the heated face and enters $E$ at $r=\sqrt2a$, where $d=a$. Its factor is $p(ka)$ for $r<\sqrt2a$ and $p(k(\sqrt2r-a))$ beyond.
+\item Square of the factor, integrated with $\mathrm dx_0\,\mathrm dr/\sqrt2$, with $M=\int_0^\infty zp(z)^2\,\mathrm dz$:
+ \begin{align*}
+ x_0>0:&\quad \tfrac1{\sqrt2}\cdot\tfrac1{\sqrt2}\,M/k^2=\tfrac12M/k^2,\\
+ x_0<0,\ r<\sqrt2a:&\quad \tfrac1{\sqrt2}\cdot\sqrt2\,M/k^2=M/k^2,\\
+ x_0<0,\ r>\sqrt2a:&\quad \tfrac1{\sqrt2}\cdot\tfrac1{\sqrt2}\,M/k^2=\tfrac12M/k^2 .
+ \end{align*}
+ For a rim the sum is $2M/k^2$. For a square edge the lines with $x_0>0$ start on the other heated face, at the point $x=0$ of its plane, where $s=-x_0$ and $r$ is negative. They count like those with $x_0<0$. The sum is $3M/k^2$.
+\item $M$: put $y=2z$, so $M=\int_0^\infty y\,\varphi(y)^2\,\mathrm dy$ with $\varphi=1/(e^y+1)$. Since $\varphi^2=\varphi+\varphi'$, $M=\int y\varphi\,\mathrm dy-\int\varphi\,\mathrm dy=\pi^2/12-\ln2=0.1293$.
+\item Cauchy and Schwarz: $2\int_E|u\cdot\nabla\phi|\le(2/k)\,(2Ml)^{1/2}\,(\int(m\cdot e\,m)^2)^{1/2}$, and $\langle\int(m\cdot e\,m)^2\rangle\le\frac23\langle\int|e|^2\rangle\le P/(3\mu)$.
+\end{enumerate}
+
+\noindent\textbf{Thin plates} (step~7).
+\begin{enumerate}
+\item Let $0<\gamma<1$, $\varrho=(s^2+x^2/\gamma^2)^{1/2}$ and $\phi=1-\tanh(k\varrho)/t$ for $\varrho<h$, $x>0$. Then $\nabla\phi$ has the direction of $-(x/\gamma^2,s)$, and $|\nabla\phi|=(k/t)\operatorname{sech}^2(k\varrho)\,L/\varrho$ with $L=(s^2+x^2/\gamma^4)^{1/2}$.
+\item From $X=(x,s)$ go the distance $L$ along $-(x/\gamma^2,s)/L$. This ends at $(x-x/\gamma^2,0)$, a point of the plate, where $u=0$. The points on the way are $Y_\tau=\bigl(x(1-(1-\tau)/\gamma^2),\,\tau s\bigr)$, $0<\tau<1$. With the unit vector $m$ along this segment,
+ $|m\cdot u(X)|\le L\int_0^1|m\cdot e(Y_\tau)\,m|\,\mathrm d\tau\le(\tfrac23)^{1/2}L\int_0^1|e(Y_\tau)|\,\mathrm d\tau$.
+\item For fixed $\tau$ the map $X\mapsto Y_\tau$ is linear, with the Jacobian $\tau\,|1-(1-\tau)/\gamma^2|=\tau\,|\tau-\tau_0|/\gamma^2$, $\tau_0=1-\gamma^2$, and it is one-to-one for every $\tau\ne\tau_0$. So by Cauchy and Schwarz
+ \[\int_E|\nabla\phi|\,|m\cdot u|\,\mathrm dX\le\bigl(\tfrac23\bigr)^{1/2}\,\mathcal T\,\Bigl(\int_E|\nabla\phi|^2L^2\Bigr)^{1/2}\Bigl(\int|e|^2\Bigr)^{1/2},\]
+ \[\mathcal T=\gamma\int_0^1\frac{\mathrm d\tau}{(\tau|\tau-\tau_0|)^{1/2}}=\gamma\,(\pi+2\operatorname{artanh}\gamma).\]
+\item With $x=\gamma\varrho\cos\beta$, $s=\varrho\sin\beta$: $\int_E|\nabla\phi|^2L^2\le\gamma N_3\Theta/(kt)^2$, where $N_3=\int_0^\infty z^3\operatorname{sech}^4z\,\mathrm dz=\frac34\zeta(3)-\ln2=0.2084$ and
+ $\Theta=\int_{-\pi/2}^{\pi/2}(\sin^2\beta+\gamma^{-2}\cos^2\beta)^2\,\mathrm d\beta=\frac{3\pi}8(1+\gamma^{-4})+\frac\pi4\gamma^{-2}$.
+\item In the same way $\int_E|\nabla\phi|^2\le\frac\pi2N_1(\gamma+1/\gamma)/t^2$, $N_1=\int_0^\infty z\operatorname{sech}^4z\,\mathrm dz=\frac23\ln2-\frac16$.
+\item So $c_1=\frac\pi2N_1(\gamma+1/\gamma)$ and, since $\int|e|^2=P/(2\mu)$, $c_2=\frac4{\sqrt3}\,(\gamma N_3\Theta)^{1/2}\,\mathcal T$. The smallest $c_2$ is reached near $\gamma=0.473$, with $c_1=1.201$ and $c_2=7.597$.
+\end{enumerate}
+These constants are safe, not best possible.
+
+
+
+\section{Computed flows}\label{app:numerics}
+
+\noindent\textbf{Wall under a manifold.} Lengths are in units of $h$, and $\alpha=\mu=1$.
+\begin{enumerate}
+\item \emph{Flow.} Stripes: $v_s=-V\cos(\kappa x)F(s)$, $v_x=(V/\kappa)\sin(\kappa x)F'(s)$, $0\le x\le\pi/\kappa$. Spots: $v_s=\mp VJ_0(\kappa r)F(s)$, $v_r=\pm(V/\kappa)J_1(\kappa r)F'(s)$, $0\le r\le j/\kappa$, with the first positive zero $j=3.8317$ of $J_1$. A round cell is a model of a cell in a regular pattern of spots. Round cells do not fill a plane, but stripes do, and the values quoted in the text belong to stripes. $F$ is a combination of $e^{\pm\kappa s}$ and $se^{\pm\kappa s}$, so that the Stokes equations hold, with $F(0)=F'(0)=0$, $F(1)=1$ and $F'(1)=0$. These flows have no divergence and vanish at the wall. The upper sign means that fluid enters in the middle of a spot.
+\item \emph{Power.} For stripes the mean of $2|e|^2$ over the cell gives $P/A=V^2\int_0^1\bigl[2F'^2+\frac12(F''/\kappa+\kappa F)^2\bigr]\mathrm ds$. For spots the same integral is taken with the corresponding means of Bessel functions.
+\item \emph{Temperature.} The equation $u\cdot\nabla T=\Delta T$ is solved by finite volumes, with fluxes that are exact for one-dimensional problems. The flow through each face is a difference of the stream function, so the discrete flow has no divergence. $T=1$ at the wall, $T=0$ at the inlets, and no conduction through the outlets. Because $T=0$ is imposed at the inlets, some heat is conducted into the entering fluid. It is part of $q$, as in Theorem~\ref{thm:main}. For stripes at $h=6\lambda$ it is 2 percent of $q$. The heat through the whole boundary balances to twelve digits.
+\item \emph{Search.} For each $h/\lambda$ the amplitude $V$ follows from $P$. The ratio $q/q_*$ is maximized over $\kappa$. The grid has $240\times240$ cells. With $120\times120$ cells $q/q_*$ differs by at most 0.0001 for stripes and by at most 0.0007 for spots, so the last printed digit for spots is uncertain by one.
+\item \emph{Check.} The program for slots, written independently, gives the same values for stripes to within 0.001.
+\end{enumerate}
+
+\noindent\textbf{Wall under slots.} Half a period of the row is a cell between two lines of symmetry, $0<x<1$. Lengths are in units of half the period, and velocities in units of the mean speed in the inlet slot. The lid lies at the height $H$. The fluid enters at $0<x<a$ and leaves at $1-b<x<1$, so the full slots of the row have the widths $2a$ and $2b$. Between them the lid is insulated and at rest. The velocity in both slots is prescribed, as parabolas over the full slots with equal volume flow and without motion along the lid. The fluid enters with $T=0$, and no heat is conducted through the outlet. The steady Navier--Stokes equations and the heat equation are solved by finite volumes with central differences, on a staggered grid that is refined at the wall, at the lid and at the ends of the slots. In each step of the iteration, velocity and pressure follow together from linear equations, in which the transporting velocity is that of the step before. For each $h/\lambda$ and each Prandtl number $a$, $b$, $H$ and the P\'eclet number were varied from 12 random starts, the same ones for the three cases of inertia, to find the largest $q/q_*$, with the simplex method of Nelder and Mead, at most 220 flows for each start, and within the ranges $0.02<a<0.97$, $b>0.02$, $0.05<H<4$, $0.5<\mathrm{Pe}<3000$ and $\mathrm{Re}<1500$. A flow whose height in units of $\lambda$ is too small, or that does not become steady, counts as worse. The flows of the search were computed on a coarse grid, and the end point of each start again on a grid about twice as fine. For air at $h=48\lambda$ only 5 of the 12 starts ended in a steady flow at the required height, so larger values may exist there. The best flow of each case was then computed once more on this finer grid and on grids that are two and three times finer still in each direction, with the P\'eclet number adjusted on each grid until $h/\lambda$ has its value. The finest grids have 122 to 133 cells along the wall and 76 to 109 across. In all these runs no velocity changes by more than $10^{-8}$ in the last step. The discrete momentum equations were then evaluated with the final velocity: in every cell the sum of all forces is below $10^{-8}$ of the sum of their absolute values. The heat through the whole boundary balances to better than $10^{-8}$. Tables~\ref{tab:jets} and \ref{tab:best} give the values on the finest grid. The two finest grids differ by at most 0.0002 in $q/q_*$. With the numbers of Table~\ref{tab:best} these flows can be computed again with any solver. In all searches, also with small $h/\lambda$, the ratio of $q$ to the limit \eqref{eq:finite}, with the best $k$, was never above 0.97. The largest values belong to small $h/\lambda$, where conduction dominates. Flows that are three-dimensional or not steady were not searched.
+
+\begin{table}[ht]
+\centering\small
+\caption{The best slot jets of Table~\ref{tab:jets}, in units of half the period and of the mean speed in the inlet slot. $\mathrm{Pe}$ and $\mathrm{Re}=\mathrm{Pe}/\mathrm{Pr}$ are formed with these units.}
+\label{tab:best}
+\begin{tabular}{lccccccc}
+\toprule
+ & $h/\lambda$ & $a$ & $b$ & $H$ & $\mathrm{Pe}$ & $\mathrm{Re}$ & $q/q_*$\\
+\midrule
+without inertia & 6 & 0.4866 & 0.4835 & 0.6334 & 16.36 & 0 & 0.3001\\
+ & 12 & 0.4991 & 0.5000 & 0.6597 & 44.38 & 0 & 0.2264\\
+ & 24 & 0.4472 & 0.4543 & 0.7148 & 123.31 & 0 & 0.1654\\
+ & 48 & 0.4216 & 0.4715 & 0.7417 & 354.32 & 0 & 0.1194\\
+$\mathrm{Pr}=7$ & 6 & 0.4807 & 0.4981 & 0.6490 & 16.32 & 2.3 & 0.3002\\
+ & 12 & 0.4398 & 0.5186 & 0.6646 & 48.54 & 6.9 & 0.2277\\
+ & 24 & 0.3761 & 0.5776 & 0.7418 & 137.13 & 19.6 & 0.1727\\
+ & 48 & 0.3353 & 0.5739 & 0.8561 & 315.03 & 45.0 & 0.1365\\
+$\mathrm{Pr}=0.7$ & 6 & 0.4099 & 0.5637 & 0.6765 & 17.53 & 25.0 & 0.3082\\
+ & 12 & 0.3331 & 0.5129 & 0.8220 & 39.44 & 56.3 & 0.2541\\
+ & 24 & 0.2800 & 0.4917 & 1.0366 & 68.57 & 98.0 & 0.2090\\
+ & 48 & 0.2621 & 0.4064 & 1.2793 & 117.98 & 168.5 & 0.1724\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Properties of water and air.} At 25~$^\circ$C and 101~kPa we use \cite{Bell2014}, for water, a conductivity of 0.607~W\,m$^{-1}$K$^{-1}$, $\rho c=4.17\times10^6$~J\,m$^{-3}$K$^{-1}$ and $\mu=8.90\times10^{-4}$~Pa\,s, and for air 0.0262~W\,m$^{-1}$K$^{-1}$, $1.19\times10^3$~J\,m$^{-3}$K$^{-1}$ and $1.84\times10^{-5}$~Pa\,s. Water at 1~m/s in a smooth tube of 1~cm has a friction factor of about 0.0077. It dissipates 3.8~W per square metre of wall, and $\lambda$ is 2.7 micrometres.
+
+\noindent\textbf{Row of thin plates.} Plates of length $L$ and no thickness stand parallel to a uniform stream of velocity $U$ at the distance $w$ from each other. The Stokes equations and the heat equation are solved on a staggered grid in a cell of height $w/2$ between lines of symmetry, refined near the edges of the plates, with at least $3w$ of free stream in front and $4w$ behind. The area is $2L$ per plate and unit width. The power, computed from the drag on the plates and from the squared rate of strain, agrees to nine digits. The heat that leaves the plates and the heat that is carried out agree to within $10^{-5}$ of their value, and a cell twice as long changes $q/q_*$ by less than 0.001 at the largest values. The ratio $q/q_*$ was computed for $L/w$ from 0.05 to 4 and $Uw/\alpha$ from 1 to 200. For given $L$ its largest values are 2.20 at $L/w=0.1$, 1.45 at $L/w=0.2$ (both at $Uw/\alpha=2$) and 0.84 at $L/w=0.5$ ($Uw/\alpha=4$). It keeps growing for still shorter plates. A second program with a different discretization gives the same three numbers.
+
+
+
+\section{Worked rows}\label{app:data}
+
+Here the row with the highest share is worked out for each kind of data, so that a reader with the source at hand can repeat the calculation, and do the same for all other rows. The rules are those of Section~\ref{sec:data}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Air and helium. Upper part: numbers of the source. Middle part: numbers that enter the calculation. For the strip fins $T_{\mathrm w}$ is the temperature of the entering water, and $p$ is taken as 1~atm. All values are computed from the unrounded numbers of the sources, so a last digit may differ from the one that the printed numbers give.}
+\label{tab:worked}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccc}
+\toprule
+ & Finned tubes & Strip fins & Tubes & Channels & Pins\\
+ & \cite{Unger2020} & \cite{StripFins2026} & \cite{OlsonGlover1990} & \cite{Olson1991rect} & \cite{Olson1991pin}\\
+Row & two rows, serrated & steel, & 9 March 1990, & 14 Aug. 1990, & 23 Nov. 1990,\\
+ & $\mathrm{Re}=1618$ & 50 l/min & 11:51 & 14:02 & 11:11\\
+\midrule
+$T_{\mathrm{in}}$ (K) & 289.88 & 393.50 & 290.12 & 296.79 & 286.47\\
+$T_{\mathrm{out}}$ (K) & 305.34 & 299.84 & 646.68 & 654.80 & 528.27\\
+$T_{\mathrm w}$ (K) & 333.17 & 293.32 & 735.20 & 728.98 & 526.63\\
+$p$ (kPa) & -- & 101.325 & 3545.6 & 7006.7 & 3511.5\\
+$\dot m$ (g/s) & -- & 1.0775 & 3.5639 & 4.9833 & 7.1222\\
+$Q$ (W) & 664.87 & 101.82 & 6225.0 & 9261.0 & 8899.0\\
+measured loss (Pa) & 17.474 & 123.30 & 51100 & 20530 & 1380500\\
+\midrule
+$\rho$ (kg/m$^3$) & 1.1733 & 0.89705 & 2.6016 & 5.1366 & 1.9421\\
+$c$ (J/kg\,K) & 1006.3 & 1009 & 5193 & 5193 & 5193\\
+$\mathrm{Pr}$ & 0.7074 & 0.706 & 0.666 & 0.664 & 0.666\\
+$V$ ($10^{-3}$\,m$^3$/s) & 35.486 & 0.91529 & 0.60572 & 0.43844 & 1.2069\\
+$\Delta p$ (Pa) & 2.7139 & 123.30 & 40735 & 14684 & 1353200\\
+$A$ (m$^2$) & 0.48043 & 0.10322 & 0.0097300 & 0.013660 & 0.021580\\
+\midrule
+$q$ ($10^{-3}$\,m$^3$/s) & 13.01 & 1.123 & 1.035 & 0.8033 & 3.674\\
+$P$ (W) & 0.09631 & 0.1129 & 24.67 & 6.438 & 1633\\
+$q_*$ ($10^{-3}$\,m$^3$/s) & 188.5 & 78.00 & 69.59 & 44.49 & 527.8\\
+$100\,q/q_*$ & 6.90 & 1.44 & 1.49 & 1.81 & 0.696\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Air and helium.} In Table~\ref{tab:worked}, $q=Q/(\rho c\,|T_{\mathrm w}-T_{\mathrm{in}}|)$, $P=V\Delta p$ and $q_*^3=A^2P/(4\rho\,\mathrm{Pr})$, because $\alpha/\mu=1/(\rho\,\mathrm{Pr})$. For the finned tubes $\rho$, $c$, $V$ and the corrected loss $\Delta p$ are printed in the source, and $A=Q/(h_{\mathrm m}\Theta)$ with the printed heat transfer coefficient $h_{\mathrm m}=39.543$~W\,m$^{-2}$K$^{-1}$ and mean temperature difference $\Theta=34.997$~K. For the strip fins $\rho=p/(R_{\mathrm g}T_{\mathrm{in}})$ and $V=\dot mR_{\mathrm g}T_{\mathrm{out}}/p$. For helium $\rho=(p-p')/(R_{\mathrm g}T_{\mathrm{out}})$, with the measured loss $p'$, and $V=\dot mR_{\mathrm g}T_{\mathrm{in}}/p$. The gas constant $R_{\mathrm g}$ is 287.05~J\,kg$^{-1}$K$^{-1}$ for air and 2077.1 for helium. For helium $\Delta p$ is the measured loss minus $(\dot m/S)^2R_{\mathrm g}\,[T_{\mathrm{out}}/(p-p')-T_{\mathrm{in}}/p]$, with the cross-section of the flow $S=0.1621$, 0.2129 and 0.2530~cm$^2$. For the pins $T_{\mathrm w}$ lies below $T_{\mathrm{out}}$, because it was measured on the side that is not heated. The heated side is warmer, which makes the true share smaller.
+
+\medskip
+\noindent\textbf{Water in tubes} \cite{Dipprey1961}. Smooth tube, Table~4 of the thesis, 149~$^\circ$F: $\mathrm{Re}=48600$, $\mathrm{Pr}=2.79$, $\mathrm{St}=0.001529$, $f=0.00504$, $L/d=17.4/0.377$. So $\mathrm{St}'=0.0011924$, $\frac12(f/\mathrm{Pr})^{1/3}=0.06089$, and the share is 1.96 percent. Rough tube A-4, Table~7, 80~$^\circ$F: $\mathrm{Re}=13500$, $\mathrm{Pr}=5.94$, $\mathrm{St}=0.0031$, $f=0.0172$, $L/d=17.4/0.399$. So $\mathrm{St}'=0.0020120$, $\frac12(f/\mathrm{Pr})^{1/3}=0.07127$, and the share is 2.82 percent.
+
+\medskip
+\noindent\textbf{Natural convection.} Water, first row of Table~3 in the arXiv version of \cite{Funfschilling2005}: $\mathrm{Ra}=1.846\cdot10^7$, $\mathrm{Nu}=20.68$, $N=449.5$, share 4.60 percent. Gallium without rotation \cite{Gallium2024}: $\mathrm{Ra}=8.13\cdot10^6$, $\mathrm{Nu}=10.3$, $N=266.4$, share 3.87 percent. Simulation with $\mathrm{Pr}=2$ \cite{PandeySreenivasan2021}: $\mathrm{Ra}=10^8$, $\mathrm{Nu}=37.5$, $N=969.9$, share 3.87 percent.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{WebbKim2005} R. L. Webb, N.-H. Kim, \emph{Principles of Enhanced Heat Transfer}, 2nd ed. (Taylor \& Francis, New York, 2005).
+\bibitem{KaysLondon1984} W. M. Kays, A. L. London, \emph{Compact Heat Exchangers}, 3rd ed. (McGraw-Hill, New York, 1984).
+\bibitem{Bell2014} I. H. Bell, J. Wronski, S. Quoilin, V. Lemort, Pure and pseudo-pure fluid thermophysical property evaluation and the open-source thermophysical property library CoolProp, \emph{Ind. Eng. Chem. Res.} \textbf{53}, 2498 (2014). \href{https://doi.org/10.1021/ie4033999}{doi:10.1021/ie4033999}
+\bibitem{Howard1963} L. N. Howard, Heat transport by turbulent convection, \emph{J. Fluid Mech.} \textbf{17}, 405 (1963). \href{https://doi.org/10.1017/S0022112063001427}{doi:10.1017/S0022112063001427}
+\bibitem{Busse1969} F. H. Busse, On Howard's upper bound for heat transport by turbulent convection, \emph{J. Fluid Mech.} \textbf{37}, 457 (1969). \href{https://doi.org/10.1017/S0022112069000668}{doi:10.1017/S0022112069000668}
+\bibitem{DoeringConstantin1996} C. R. Doering, P. Constantin, Variational bounds on energy dissipation in incompressible flows. III. Convection, \emph{Phys. Rev. E} \textbf{53}, 5957 (1996). \href{https://doi.org/10.1103/PhysRevE.53.5957}{doi:10.1103/PhysRevE.53.5957}
+\bibitem{Hassanzadeh2014} P. Hassanzadeh, G. P. Chini, C. R. Doering, Wall to wall optimal transport, \emph{J. Fluid Mech.} \textbf{751}, 627 (2014). \href{https://doi.org/10.1017/jfm.2014.306}{doi:10.1017/jfm.2014.306}
+\bibitem{TobascoDoering2017} I. Tobasco, C. R. Doering, Optimal wall-to-wall transport by incompressible flows, \emph{Phys. Rev. Lett.} \textbf{118}, 264502 (2017). \href{https://doi.org/10.1103/PhysRevLett.118.264502}{doi:10.1103/PhysRevLett.118.264502}
+\bibitem{DoeringTobasco2019} C. R. Doering, I. Tobasco, On the optimal design of wall-to-wall heat transport, \emph{Commun. Pure Appl. Math.} \textbf{72}, 2385 (2019). \href{https://doi.org/10.1002/cpa.21832}{doi:10.1002/cpa.21832}
+\bibitem{Kumar2022} A. Kumar, Three dimensional branching pipe flows for optimal scalar transport between walls, \emph{Nonlinearity} \textbf{37}, 115011 (2024). \href{https://doi.org/10.1088/1361-6544/ad789e}{doi:10.1088/1361-6544/ad789e}
+\bibitem{Motoki2018} S. Motoki, G. Kawahara, M. Shimizu, Maximal heat transfer between two parallel plates, \emph{J. Fluid Mech.} \textbf{851}, R4 (2018). \href{https://doi.org/10.1017/jfm.2018.557}{doi:10.1017/jfm.2018.557}
+\bibitem{PlastingKerswell2003} S. C. Plasting, R. R. Kerswell, Improved upper bound on the energy dissipation rate in plane Couette flow: the full solution to Busse's problem and the Constantin--Doering--Hopf problem with one-dimensional background field, \emph{J. Fluid Mech.} \textbf{477}, 363 (2003). \href{https://doi.org/10.1017/S0022112002003361}{doi:10.1017/S0022112002003361}
+\bibitem{GoluskinDoering2016} D. Goluskin, C. R. Doering, Bounds for convection between rough boundaries, \emph{J. Fluid Mech.} \textbf{804}, 370 (2016). \href{https://doi.org/10.1017/jfm.2016.528}{doi:10.1017/jfm.2016.528}
+\bibitem{BleitnerNobili2024} F. Bleitner, C. Nobili, Bounds on buoyancy driven flows with Navier-slip conditions on rough boundaries, \emph{Nonlinearity} \textbf{37}, 035017 (2024). \href{https://doi.org/10.1088/1361-6544/ad25bf}{doi:10.1088/1361-6544/ad25bf}
+\bibitem{KumarTC2022} A. Kumar, Geometrical dependence of optimal bounds in Taylor--Couette flow, \emph{J. Fluid Mech.} \textbf{948}, A11 (2022). \href{https://doi.org/10.1017/jfm.2022.662}{doi:10.1017/jfm.2022.662}
+\bibitem{Tobasco2022} I. Tobasco, Optimal cooling of an internally heated disc, \emph{Philos. Trans. R. Soc. A} \textbf{380}, 20210040 (2022). \href{https://doi.org/10.1098/rsta.2021.0040}{doi:10.1098/rsta.2021.0040}
+\bibitem{Song2023} B. Song, G. Fantuzzi, I. Tobasco, Bounds on heat transfer by incompressible flows between balanced sources and sinks, \emph{Physica D} \textbf{444}, 133591 (2023). \href{https://doi.org/10.1016/j.physd.2022.133591}{doi:10.1016/j.physd.2022.133591}
+\bibitem{Alben2017a} S. Alben, Optimal convection cooling flows in general 2D geometries, \emph{J. Fluid Mech.} \textbf{814}, 484 (2017). \href{https://doi.org/10.1017/jfm.2017.35}{doi:10.1017/jfm.2017.35}
+\bibitem{Alben2017b} S. Alben, Improved convection cooling in steady channel flows, \emph{Phys. Rev. Fluids} \textbf{2}, 104501 (2017). \href{https://doi.org/10.1103/PhysRevFluids.2.104501}{doi:10.1103/PhysRevFluids.2.104501}
+\bibitem{Alben2024} S. Alben, Optimal wall shapes and flows for steady planar convection, \emph{J. Fluid Mech.} \textbf{984}, A43 (2024). \href{https://doi.org/10.1017/jfm.2024.202}{doi:10.1017/jfm.2024.202}
+\bibitem{PrabalaAlben2026} S. Prabala, S. Alben, Wavy optimal flows for heat transfer in channels, \emph{Phys. Rev. Fluids} \textbf{11}, 024502 (2026). \href{https://doi.org/10.1103/c6f4-55tl}{doi:10.1103/c6f4-55tl}
+\bibitem{Meng2005} J.-A. Meng, X.-G. Liang, Z.-X. Li, Field synergy optimization and enhanced heat transfer by multi-longitudinal vortexes flow in tube, \emph{Int. J. Heat Mass Transfer} \textbf{48}, 3331 (2005). \href{https://doi.org/10.1016/j.ijheatmasstransfer.2005.02.035}{doi:10.1016/j.ijheatmasstransfer.2005.02.035}
+\bibitem{Marcotte2018} F. Marcotte, C. R. Doering, J.-L. Thiffeault, W. R. Young, Optimal heat transfer and optimal exit times, \emph{SIAM J. Appl. Math.} \textbf{78}, 591 (2018). \href{https://doi.org/10.1137/17M1150220}{doi:10.1137/17M1150220}
+\bibitem{IyerVan2022} G. Iyer, T.-S. Van, Bounds on the heat transfer rate via passive advection, \emph{SIAM J. Math. Anal.} \textbf{54}, 1927 (2022). \href{https://doi.org/10.1137/21M1394497}{doi:10.1137/21M1394497}
+\bibitem{TuckermanPease1981} D. B. Tuckerman, R. F. W. Pease, High-performance heat sinking for VLSI, \emph{IEEE Electron Device Lett.} \textbf{2}, 126 (1981). \href{https://doi.org/10.1109/EDL.1981.25367}{doi:10.1109/EDL.1981.25367}
+\bibitem{BejanSciubba1992} A. Bejan, E. Sciubba, The optimal spacing of parallel plates cooled by forced convection, \emph{Int. J. Heat Mass Transfer} \textbf{35}, 3259 (1992). \href{https://doi.org/10.1016/0017-9310(92)90213-C}{doi:10.1016/0017-9310(92)90213-C}
+\bibitem{Mereu1993} S. Mereu, E. Sciubba, A. Bejan, The optimal cooling of a stack of heat generating boards with fixed pressure drop, flowrate or pumping power, \emph{Int. J. Heat Mass Transfer} \textbf{36}, 3677 (1993). \href{https://doi.org/10.1016/0017-9310(93)90047-A}{doi:10.1016/0017-9310(93)90047-A}
+\bibitem{Martin2002} H. Martin, The generalized L\'ev\^eque equation and its practical use for the prediction of heat and mass transfer rates from pressure drop, \emph{Chem. Eng. Sci.} \textbf{57}, 3217 (2002). \href{https://doi.org/10.1016/S0009-2509(02)00194-X}{doi:10.1016/S0009-2509(02)00194-X}
+\bibitem{Unger2020} S. Unger, M. Beyer, H. Pietruske, L. Szalinski, U. Hampel, Air-side thermal and flow performance study of additively manufactured tube bundle heat exchangers with novel fin designs, data set, RODARE (2020). \href{https://doi.org/10.14278/rodare.550}{doi:10.14278/rodare.550}
+\bibitem{Nikolaenko2005} A. Nikolaenko, E. Brown, D. Funfschilling, G. Ahlers, Heat transport by turbulent Rayleigh--B\'enard convection in cylindrical cells with aspect ratio one and less, \emph{J. Fluid Mech.} \textbf{523}, 251 (2005). \href{https://doi.org/10.1017/S0022112004002289}{doi:10.1017/S0022112004002289}. Data from \href{https://arxiv.org/abs/physics/0409052}{arXiv:physics/0409052}.
+\bibitem{Funfschilling2005} D. Funfschilling, E. Brown, A. Nikolaenko, G. Ahlers, Heat transport by turbulent Rayleigh--B\'enard convection in cylindrical samples with aspect ratio one and larger, \emph{J. Fluid Mech.} \textbf{536}, 145 (2005). \href{https://doi.org/10.1017/S0022112005005057}{doi:10.1017/S0022112005005057}. Data from \href{https://arxiv.org/abs/physics/0507050}{arXiv:physics/0507050}.
+\bibitem{Dipprey1961} D. F. Dipprey, An experimental investigation of heat and momentum transfer in smooth and rough tubes at various Prandtl numbers, Ph.D. thesis (California Institute of Technology, Pasadena, 1961).
+\bibitem{DippreySabersky1963} D. F. Dipprey, R. H. Sabersky, Heat and momentum transfer in smooth and rough tubes at various Prandtl numbers, \emph{Int. J. Heat Mass Transfer} \textbf{6}, 329 (1963). \href{https://doi.org/10.1016/0017-9310(63)90097-8}{doi:10.1016/0017-9310(63)90097-8}
+\bibitem{Gallium2024} J. A. Abbate, Y. Xu, T. Vogt, S. Horn, K. Julien, J. M. Aurnou, Diffusivity-free turbulence in liquid metal rotating Rayleigh--B\'enard convection experiments, \emph{Phys. Rev. Lett.} \textbf{137}, 094101 (2026). \href{https://doi.org/10.1103/pc8y-j7g8}{doi:10.1103/pc8y-j7g8}. Data from \href{https://arxiv.org/abs/2411.11226}{arXiv:2411.11226}.
+\bibitem{Olson1991rect} D. A. Olson, Heat transfer in a compact heat exchanger containing rectangular channels and using helium gas, report NISTIR 3959 (National Institute of Standards and Technology, Boulder, 1991). \href{https://doi.org/10.6028/NIST.IR.3959}{doi:10.6028/NIST.IR.3959}
+\bibitem{OlsonGlover1990} D. A. Olson, M. P. Glover, Heat transfer in a compact tubular heat exchanger with helium gas at 3.5 MPa, report NISTIR 3941 (National Institute of Standards and Technology, Boulder, 1990). \href{https://doi.org/10.6028/NIST.IR.3941}{doi:10.6028/NIST.IR.3941}
+\bibitem{StripFins2026} I. Meyer, C. O. Messmann, R. Kahlfeld, S. Kabelac, R. Lachmayer, Thermo-hydraulic characterization of a multi-material PBF-LB/M heat exchanger: measurement data, analysis scripts, and rating model, data set, Zenodo (2026). \href{https://doi.org/10.5281/zenodo.22141959}{doi:10.5281/zenodo.22141959}
+\bibitem{Olson1991pin} D. A. Olson, Heat transfer and pressure drop in a compact pin-fin heat exchanger with pin orientation at 18$^\circ$ to the flow direction, report NISTIR 3965 (National Institute of Standards and Technology, Boulder, 1991). \href{https://doi.org/10.6028/NIST.IR.3965}{doi:10.6028/NIST.IR.3965}
+\bibitem{PandeySreenivasan2021} A. Pandey, K. R. Sreenivasan, Convective heat transport in slender cells is close to that in wider cells at high Rayleigh and Prandtl numbers, \emph{Europhys. Lett.} \textbf{135}, 24001 (2021). \href{https://doi.org/10.1209/0295-5075/ac1bc9}{doi:10.1209/0295-5075/ac1bc9}. Data from \href{https://arxiv.org/abs/2108.04593}{arXiv:2108.04593}.
+\bibitem{ChiltonColburn1934} T. H. Chilton, A. P. Colburn, Mass transfer (absorption) coefficients: prediction from data on heat transfer and fluid friction, \emph{Ind. Eng. Chem.} \textbf{26}, 1183 (1934). \href{https://doi.org/10.1021/ie50299a012}{doi:10.1021/ie50299a012}
+\bibitem{Gedeon1959} L. Gedeon, Experimental investigation of gas-side performance of a compact finned-tube heat exchanger, NASA Memorandum 4-30-59E (National Aeronautics and Space Administration, Washington, 1959). \href{https://ntrs.nasa.gov/citations/19980228288}{ntrs.nasa.gov/citations/19980228288}
+\bibitem{Monroe2003} C. A. Monroe, T. A. Newell, J. C. Chato, An experimental investigation of pressure drop and heat transfer in internally enhanced aluminum microchannels, report ACRC TR-213 (Air Conditioning and Refrigeration Center, University of Illinois, Urbana, 2003).
+
+\end{thebibliography}
+
+\end{document}
