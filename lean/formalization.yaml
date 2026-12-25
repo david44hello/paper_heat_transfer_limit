@@ -1,0 +1,312 @@
+version: v0.4
+project:
+  name: >-
+    A limit on the heat that a flow takes from walls, for a given dissipated power
+  description: >-
+    All numbered results of the paper. A fluid of constant viscosity mu and thermal diffusivity alpha fills an
+    open set of finite volume in three-dimensional space, between solid walls at rest, with openings. The velocity
+    has no divergence and vanishes at the walls. The temperature T, counted from that of the entering fluid and
+    divided by the difference D to the heated walls, obeys the heat equation with this flow, is 1 on the heated
+    wall G of area A and 0 at the inlets and on cold walls. The other walls are insulated, and at the outlets the
+    normal derivative is 0. q is the long-time mean of alpha times the integral of the normal derivative of T over
+    G, that is, the mean heat per time divided by rho c D. P is the long-time mean of 2 mu times the integral of
+    |e|^2, with the rate of strain e, the power that viscosity turns into heat. q_* = (alpha A^2 P/(4 mu))^(1/3)
+    and lambda = alpha A/q_*. Openings and cold walls are at ordinary distance at least h from G (in Theorem 5.2,
+    at least hW, with hW >= h or, when there are edges, hW >= R/2). Conditions that stand in the definitions and
+    are not proved for concrete domains: for t > 0 the velocity is continuously differentiable in the fluid and
+    continuous up to the walls, and the temperature is twice continuously differentiable in the fluid, continuous
+    up to G and differentiable in time; the divergence theorem holds for the fields that the proofs use, with
+    boundary values as limits along the normals, the fundamental theorem of calculus in time holds for the
+    integrals of w T (with every bounded Lipschitz weight w) and of T^2, T, u, grad T and the strain are square
+    integrable at each time, and the integral of T^2 stays bounded at all times (this is the paper's "regular
+    enough for the integrations by parts"); and the volume element (1 - kappa_1 s)(1 - kappa_2 s) in normal
+    coordinates (Faces.tube). For walls with edges, both the one-to-one coordinates of an edge up to 2h (when h <
+    R/2, as Theorem 5.2 uses for h' < R/2) and the glued Lipschitz function delta in space (using the ordinary
+    distance from G on normals and d beyond edges) are proved in Lean from the coordinate conditions of
+    EdgedWalls. Three facts that the paper reads off from its ball condition are asked as hypotheses there: near
+    an edge the distance from G is at least the smaller of the height and the distance from a heated end; points
+    beyond an edge that are nearer to a heated end wall lie on its normals; and when there are edges, the set of
+    points on normals is open. (lemma_3_1) Lemma 3.1: for k > 0, 2k int g f^2 J <= int f'^2 J on (0, h) with g(s)
+    = k sech^2(ks), for J >= 0 that does not increase and f absolutely continuous with f(0) = 0, with equality for
+    J = 1, h = infinity, f = tanh(ks). (theorem_3_2) Theorem 3.2: for heated walls without edges that are flat or
+    bend towards the fluid, q <= alpha A k (1 - t^2/3)/t + P/(12 mu alpha k^2 t^2) for every k > 0, with t =
+    tanh(kh), and q <= q_* coth^2(h/lambda) if P > 0. (proposition_3_3, proposition_3_3_conduction) Proposition
+    3.3: without cold walls, for 0 <= T <= 1 at the openings and without conduction of heat through the openings
+    in sum at each time, an idealization, the same limits with the factor 1 - epsilon/2, where epsilon = q/V is
+    the mean temperature of the leaving fluid, whose mean volume per time is V > 0. If no heat is conducted in
+    through the openings in sum at each time, and epsilon V is the mean of the heat that leaves with the fluid, q
+    >= epsilon V, and for q > 0 the factor is 1 - eta/2 with eta = epsilon^2 V/q. (theorem_4_1) Theorem 4.1: if G
+    also has straight rims, square edges or edges of thin plates, or rims around ducts, of total length l, and 0
+    <= T <= 1, two more terms c_1 alpha l/t^2 + c_2 (l P/mu)^(1/2)/(2kt), and q <= (q_* + c_2 (alpha l q_*)^(1/2)
+    + c_1 alpha l) coth^2(h/lambda) if P > 0, with c_1 = 0.60, c_2 = 1.18 for rims, 0.60 and 1.44 for square
+    edges, 1.21 and 7.6 for thin plates. (trial_functions_fit) In the plane across an edge the function that takes
+    the place of the distance has a Lipschitz constant and has the values that the proof uses; the full gluing in
+    space is proved in HeatLimit/OwnSteps.lean. (appendix_A_constants) The integrals of Appendix A in closed form
+    and the bounds that give the constants c_1 and c_2. (temperature_range) If 0 <= T <= 1 at the start, this
+    holds at all times, for a T that is regular enough for the integrations by parts with the negative parts of T
+    and 1 - T. (start_does_not_matter) For the walls of Theorem 5.2, two temperatures for the same flow, same
+    inlets at each time and same boundary values, with a difference that is regular enough, have the same mean
+    heat, if both means and the mean power exist. (theorem_5_1) Theorem 5.1: for walls without edges that may bend
+    away from the fluid with principal radii of curvature of at least R, q <= (2/3 alpha A k + P/(12 mu alpha
+    k^2))/S^2 for k > 0 with S = tanh(kh/(1 + h/R)) - 2 ln 2/(kR) > 0, and q <= q_*/S^2 with k = 1/lambda, if P >
+    0 and S > 0 for this k. (theorem_5_2) Theorem 5.2: edges and curvature together, for all allowed k and h' <= h
+    (with edges, h' < R/2 and wall description height hW >= h or hW >= R/2), with edges for 0 <= T <= 1, and q <=
+    K q_* for P > 0. (theorem_5_2_factor, theorem_5_2_monotone) For P > 0 the right side has a smallest value,
+    which is taken. K is this value divided by q_*. K does not grow with P, has an explicit bound, and does not
+    grow with h or R, for P > 0. (eight_times_the_power) The limit K q_* at the power 8P is at most twice the
+    limit at the power P > 0. (corollary_6_1) Corollary 6.1, under the hypotheses of Theorem 5.2 (so with edges
+    for 0 <= T <= 1) and P > 0: St <= (K/2)(f/Pr)^(1/3), with a reference velocity U > 0, St = q/(U A) and f =
+    2P/(rho U^3 A) for the area A of the heated walls, and Pr = mu/(rho alpha). (corollary_6_2,
+    corollary_6_2_without_power) Corollary 6.2: a lower bound for A^2 P if a heat Q > 0 per time is taken from the
+    walls, under the hypotheses of Theorem 5.2 (so with edges for 0 <= T <= 1) with K and P > 0, and for the walls
+    of Theorem 3.2 in a form in which the power does not enter on the other side. (corollary_6_3_a,
+    corollary_6_3_b) Corollary 6.3: the limits for uneven temperatures between 0 and 1, at the start too, for
+    temperatures continuous on G and equal on both faces of a thin plate, and for each of two fluids and a solid
+    wall with disjoint interiors, two faces with no common point, one constant diffusivity and heat capacity in
+    the solid, constant entering temperatures 0 and 1, continuous temperature and heat flux at the faces, bounded
+    integral of T^2 in the solid, and all temperatures at the start between them, for given comparison solutions
+    with their mean heats. (corollary_6_4) Corollary 6.4: the limit for the uptake and for the absorption of
+    dissolved substances, for the walls of Theorem 5.2, C > 0 and P > 0, and with edges for concentrations between
+    0 and C. (corollary_6_5) Corollary 6.5: natural convection between two plates at the distance H, with
+    insulated side walls and no openings, for the Boussinesq equations with a kinetic energy that is finite at the
+    start and any further body force whose long-time mean work is zero (such as the Coriolis force): for Nu > 1,
+    Nu <= N coth^2 N with N = ((Nu - 1) Ra/4)^(1/3), and P <= mu alpha^2 A (Nu - 1) Ra/H^3, with equality if the
+    kinetic energy stays bounded. (proposition_6_6, proposition_6_6_convection) Proposition 6.6: for two such
+    plates, any forces and P > 0, qH/(alpha A) <= N_2 coth^2 N_2 with N_2 = (P H^3/(64 mu alpha^2 A))^(1/3), and
+    in natural convection as in Corollary 6.5 with Nu > 1 the same for N_2 = ((Nu - 1) Ra/64)^(1/3). (large_Ra)
+    For every eps > 0, all large Ra and all Nu > 1 these two bounds give Nu <= (1/2 + eps) Ra^(1/2) and Nu <= (1/8
+    + eps) Ra^(1/2). (example_without_edges, example_with_a_rim, example_two_plates) One device each for Theorem
+    3.2, for Theorems 4.1 and 5.2 (one rim, R = infinity, temperature 1 everywhere, so no heat flows) and for
+    Proposition 6.6, each with positive power and no openings. There is no example for Proposition 3.3, square
+    edges, thin plates, walls that bend away, Corollary 6.3 or the Boussinesq equations.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.AP, physics.flu-dyn]
+  msc2020: [76R05, 80A19, 76R10, 76M30]
+sources:
+- title: "Eight Times the Power at Most Doubles the Proven Limit on the Heat a Flow Can Take from a Wall"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25605707
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25605707
+  relationship: formalizes
+  note: >-
+    Preprint, version 1 (10.5281/zenodo.25605708). 10.5281/zenodo.25605707 is the concept DOI for all versions.
+    The numbers of the compared statements are those of version 1.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    A limit on the heat that a flow takes from walls, for a given dissipated power
+  abstract: >-
+    Machine-checked proofs of all numbered results of the source paper: Lemma 3.1, Theorems 3.2, 4.1, 5.1 and 5.2,
+    Propositions 3.3 and 6.6 and Corollaries 6.1 to 6.5. In every incompressible flow past heated walls at rest,
+    without slip, laminar or turbulent, for which the long-time means of the heat and of the power P > 0 exist,
+    with temperatures between those of the entering fluid and the heated walls if these have edges, the heat that
+    walls of area A give off per time is, in the long-time mean, at most K rho c D (alpha A^2 P/(4 mu))^(1/3). D
+    is the difference between the temperature of the walls and that of the entering fluid, P the mean power that
+    viscosity turns into heat, and K the smallest value of an explicit formula with terms for edges, for curvature
+    and for the distance to openings and cold walls. Openings and cold walls are at ordinary distance at least h
+    from the heated walls (in Theorem 5.2, at least hW, where hW >= h or, when there are edges, hW >= R/2 because
+    only heights h' < R/2 enter). K does not grow with P, so eight times the power at most doubles the limit. The
+    temperature obeys the heat equation with this flow, without heat made by friction. All entering fluid has one
+    temperature, the other walls are insulated or as cold as this fluid, and conduction through outlets is
+    neglected. The walls may bend towards the fluid or away from it and may have rims, square edges and edges of
+    thin plates, as described in the paper. Free corners, edges along a curved wall and walls that twist along an
+    edge are not covered. The proofs use a trial profile that falls from the wall like 1 - tanh, and prove in Lean
+    both the one-to-one edge coordinates up to 2h (for h < R/2) and the glued three-dimensional Lipschitz distance
+    function from the coordinate conditions of the walls. They are given under conditions of regularity, among
+    them the divergence theorem for the fields that occur, the fundamental theorem of calculus in time, and the
+    volume element in normal coordinates.
+status:
+  scope: >-
+    The 27 compared theorems state all numbered results of the paper, statements of its text (the remark after
+    Proposition 3.3, the range of the temperature, the independence of the start, the title, and the large-Ra
+    asymptotics), step 1 of the proof of Theorem 4.1 in the plane across an edge, the constants of Appendix A, and
+    examples that satisfy the hypotheses. The proofs use only Lean's three standard axioms, and no axiom is added.
+    Conditions that stand in the definitions and are not proved for concrete domains: for t > 0 the velocity is
+    continuously differentiable in the fluid and continuous up to the walls, and the temperature is twice
+    continuously differentiable in the fluid, continuous up to G and differentiable in time; the divergence
+    theorem holds for the fields that the proofs use, with boundary values as limits along the normals, the
+    fundamental theorem of calculus in time holds for the integrals of w T (with every bounded Lipschitz weight w)
+    and of T^2, T, u, grad T and the strain are square integrable at each time, and the integral of T^2 stays
+    bounded at all times (this is the paper's "regular enough for the integrations by parts"); and the volume
+    element (1 - kappa_1 s)(1 - kappa_2 s) in normal coordinates (Faces.tube). For walls with edges, both the
+    one-to-one coordinates of an edge up to 2h (when h < R/2, as Theorem 5.2 uses for h' < R/2) and the glued
+    Lipschitz function delta in space (using the ordinary distance from G on normals and d beyond edges) are
+    proved in Lean from the coordinate conditions of EdgedWalls. Three facts that the paper reads off from its
+    ball condition are asked as hypotheses there: near an edge the distance from G is at least the smaller of the
+    height and the distance from a heated end; points beyond an edge that are nearer to a heated end wall lie on
+    its normals; and when there are edges, the set of points on normals is open. Corollary 6.3 takes the
+    comparison solutions with which the temperature is compared as given, with their means, for temperatures
+    continuous on G and equal on both faces of a thin plate. Corollary 6.5 and Proposition 6.6 in natural
+    convection allow any further body force whose long-time mean work is zero (such as the Coriolis force). Not
+    formalized are: that a flow, a temperature and their means exist for a given device; a single period of a
+    device that repeats itself (Section 2); that P equals the work of pumps and forces (Section 2); that the
+    kinetic energy stays bounded in natural convection (Corollary 6.5 proof; only P <= mu alpha^2 A (Nu - 1)
+    Ra/H^3 is needed for the bound); the remarks after Theorem 3.2 on a viscosity that varies in space and on the
+    better constant for plane flows; numerical examples and remarks without a number; the computed flows of
+    Section 7, among them the 30 percent and the factor 3.4 of the abstract; and the comparison with 554
+    measurements in Section 8. CLAIM_MAP.tsv lists all of this.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    The number 1/R is written rho, with rho = 0 for R = infinity. A boundary point is a place together with the
+    side from which the fluid touches it, and T depends only on the place (continuous on G, so equal on both faces
+    of a thin plate). Conditions on the normal derivative hold up to area zero. The heated walls are described by
+    normal coordinates, and edges by coordinates along the edge and in the planes across it. Each edge in
+    EdgedWalls satisfies one of three geometric conditions from the paper: an open edge (Alone, no corners) or
+    closed edge (ClosedAlone, no corners) in the ball of radius 4h, or a rim around a duct (Duct, continuous base
+    curve, finitely many corners allowed with derivative and frame conditions on the smooth open pieces between
+    corners). Different edges are at least 4h apart, and endpoint flags startHeated and endHeated are tied to the
+    distance to G via start_heated and end_heated. In Theorem 5.2, describing the walls up to height hW >= h or
+    (with edges) hW >= R/2 suffices, since only heights h' < R/2 enter when there are edges. c_1 and c_2 are any
+    positive numbers not smaller than the constants of the kinds of edges that occur. In Corollary 6.3 the
+    comparison solutions are part of the hypotheses, and TwoFluids requires disjoint fluid and solid interiors,
+    two faces with no common point, and one constant diffusivity and heat capacity in the solid. In Corollary 6.5
+    Lean allows any further body force with zero long-time mean work and needs only the inequality P <= mu alpha^2
+    A (Nu - 1) Ra/H^3, which holds without a bound for the kinetic energy. Lemma 3.1 is proved with the level sets
+    of the weight in place of an integration by parts, and the maximum principle with the negative part of the
+    temperature.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: HeatLimit.Paper
+  statements:
+  - source: "Lemma 3.1, Section 3. Both parts. The inequality between numbers in [0, infinity], so a right side that is infinite is allowed."
+    lean: HeatLimit.Paper.lemma_3_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.2, inequalities (3.2) and (3.3), Section 3. For heated walls without edges that are flat or bend towards the fluid, (3.3) for P > 0. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube)."
+    lean: HeatLimit.Paper.theorem_3_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 3.3, Section 3. For the walls of Theorem 3.2, without cold walls, for 0 <= T <= 1 at the openings and a mean outflow V > 0. Both limits with the factor 1 - epsilon/2, 0 <= epsilon <= 1, and q is the mean heat that leaves with the fluid. For no conduction through the openings in sum at each time, an idealization. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube)."
+    lean: HeatLimit.Paper.proposition_3_3
+    module: RegistryChallenge
+    status: proved
+  - source: "The remark after Proposition 3.3 on heat that is conducted out through the inlets, Section 3. For the walls of Theorem 3.2, without cold walls, for 0 <= T <= 1 at the openings and a mean outflow V > 0, if no heat is conducted in through the openings in sum at each time. With the mean epsilon V of the heat that leaves with the fluid: q >= epsilon V, O >= epsilon^2 V if the mean O exists, and for q > 0 the factor 1 - eta/2 with eta = epsilon^2 V/q <= 1. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube)."
+    lean: HeatLimit.Paper.proposition_3_3_conduction
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.1, inequalities (4.1) and (4.2), Section 4. For walls that are flat or bend towards the fluid, with straight rims, square edges and edges of thin plates, and rims around ducts, if 0 <= T <= 1, (4.2) for P > 0. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube). For walls with edges, one-to-one edge coordinates up to 2h (for h < R/2) and the glued Lipschitz function delta in space are proved in HeatLimit/OwnSteps.lean from the coordinate conditions of EdgedWalls."
+    lean: HeatLimit.Paper.theorem_4_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.1, step 1 of the proof: the trial functions agree at the borders of the region beyond the edge, Section 4. In the plane across an edge. The full three-dimensional gluing is proved as EdgedWalls.exists_delta in HeatLimit/OwnSteps.lean."
+    lean: HeatLimit.Paper.trial_functions_fit
+    module: RegistryChallenge
+    status: proved
+  - source: "The constants of Theorem 4.1, Appendix A. The integrals N_1, M, N_3, T and Theta in closed form, and the bounds 0.60, 1.18, 1.44, 1.21 and 7.6."
+    lean: HeatLimit.Paper.appendix_A_constants
+    module: RegistryChallenge
+    status: proved
+  - source: "If 0 <= T <= 1 holds at the start, it holds at all times, Section 4. The maximum principle, proved from the integrations by parts with the negative parts of T and 1 - T, for which T has to be regular enough."
+    lean: HeatLimit.Paper.temperature_range
+    module: RegistryChallenge
+    status: proved
+  - source: "The start does not matter, Section 4. For all walls of Theorem 5.2, and also for uneven temperatures, with the same flow, same inlets at each time and same boundary values, if both mean heats and the mean power exist and the difference of the two solutions is regular enough. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube). For walls with edges, one-to-one edge coordinates up to 2h (for h < R/2) and the glued Lipschitz function delta in space are proved in HeatLimit/OwnSteps.lean from the coordinate conditions of EdgedWalls."
+    lean: HeatLimit.Paper.start_does_not_matter
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5.1, inequalities (5.1) and (5.2), Section 5. For walls without edges with radii of curvature of at least R. (5.1) for k > 0 with S > 0, (5.2) for P > 0 if the bracket in it is positive. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube)."
+    lean: HeatLimit.Paper.theorem_5_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5.2: inequality (5.4), and q <= K q_* for P > 0, Section 5. With edges for 0 <= T <= 1. Walls described up to height hW >= h, or hW >= R/2 when there are edges. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube). For walls with edges, one-to-one edge coordinates up to 2h (for h < R/2) and the glued Lipschitz function delta in space are proved in HeatLimit/OwnSteps.lean from the coordinate conditions of EdgedWalls."
+    lean: HeatLimit.Paper.theorem_5_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5.2: K comes from a smallest value that is taken, does not grow with P, and satisfies the bound (5.6), Section 5. For P > 0. A statement on the formula for K for given walls, without a flow."
+    lean: HeatLimit.Paper.theorem_5_2_factor
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5.2, last sentence: larger h and larger R give a smaller K, Section 5. For P > 0. A statement on the formula for K, smaller or equal."
+    lean: HeatLimit.Paper.theorem_5_2_monotone
+    module: RegistryChallenge
+    status: proved
+  - source: "Eight times the power at most doubles the limit, Title, abstract and Section 1. For P > 0 and the limit K q_* of Theorem 5.2. It says nothing about the heat itself."
+    lean: HeatLimit.Paper.eight_times_the_power
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 6.1, Section 6. Under the hypotheses of Theorem 5.2 (so with edges for 0 <= T <= 1) and P > 0. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube). For walls with edges, one-to-one edge coordinates up to 2h (for h < R/2) and the glued Lipschitz function delta in space are proved in HeatLimit/OwnSteps.lean from the coordinate conditions of EdgedWalls."
+    lean: HeatLimit.Paper.corollary_6_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 6.2, inequality (6.2), Section 6. Under the hypotheses of Theorem 5.2 (so with edges for 0 <= T <= 1) and P > 0. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube). For walls with edges, one-to-one edge coordinates up to 2h (for h < R/2) and the glued Lipschitz function delta in space are proved in HeatLimit/OwnSteps.lean from the coordinate conditions of EdgedWalls."
+    lean: HeatLimit.Paper.corollary_6_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 6.2, inequality (6.3), Section 6. For a heat Q > 0, under the hypotheses of Theorem 3.2, also for P = 0. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube)."
+    lean: HeatLimit.Paper.corollary_6_2_without_power
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 6.3 (a), uneven temperatures, Section 6. If the start lies between 0 and 1, too, for temperatures continuous on G and equal on both faces of a thin plate. The comparison solutions of the proof, with the same start, and their mean heats are given, and all are regular enough for the maximum principle. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube). For walls with edges, one-to-one edge coordinates up to 2h (for h < R/2) and the glued Lipschitz function delta in space are proved in HeatLimit/OwnSteps.lean from the coordinate conditions of EdgedWalls."
+    lean: HeatLimit.Paper.corollary_6_3_a
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 6.3 (b), two fluids, Section 6. For two fluids and a solid wall with disjoint interiors, two faces with no common point, one constant diffusivity and heat capacity in the solid, constant entering temperatures 0 and 1, continuous temperature and heat flux at the faces, bounded integral of T^2 in the solid, all temperatures at the start between 0 and 1, and all other walls insulated. The comparison solutions of the proof, with the same start, and their mean heats are given, and all are regular enough for the maximum principle. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube). For walls with edges, one-to-one edge coordinates up to 2h (for h < R/2) and the glued Lipschitz function delta in space are proved in HeatLimit/OwnSteps.lean from the coordinate conditions of EdgedWalls."
+    lean: HeatLimit.Paper.corollary_6_3_b
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 6.4, Section 6. Uptake and absorption, for C > 0 and P > 0. With edges the concentration lies between 0 and C. Under the regularity of (H6) (the divergence theorem for the fields of the proof, the fundamental theorem of calculus in time, and smoothness up to the walls) together with the volume element in normal coordinates (Faces.tube). For walls with edges, one-to-one edge coordinates up to 2h (for h < R/2) and the glued Lipschitz function delta in space are proved in HeatLimit/OwnSteps.lean from the coordinate conditions of EdgedWalls."
+    lean: HeatLimit.Paper.corollary_6_4
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 6.5 and the balance of energy in its proof, Section 6. For a gap between two plates with insulated side walls and no openings, allowing any further body force whose long-time mean work is zero (such as the Coriolis force). The bound for Nu > 1. Also P <= mu alpha^2 A (Nu - 1) Ra/H^3, with equality if the kinetic energy stays bounded. The definition of the Boussinesq flow asks for the divergence theorem for the fields in the balance of kinetic energy, and for a kinetic energy that is finite at the start. Under the regularity of (H6)."
+    lean: HeatLimit.Paper.corollary_6_5
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 6.6, Section 6. For all forces and P > 0, in a gap with insulated side walls and no openings. Under the regularity of (H6), which includes the divergence theorem for the fields of the proof."
+    lean: HeatLimit.Paper.proposition_6_6
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 6.6 in natural convection, Section 6. For Nu > 1, as in Corollary 6.5 (allowing any further body force whose long-time mean work is zero)."
+    lean: HeatLimit.Paper.proposition_6_6_convection
+    module: RegistryChallenge
+    status: proved
+  - source: "For large Ra: Nu <= (1/2) Ra^(1/2) and Nu <= (1/8) Ra^(1/2) up to small terms, Section 6. With c = 1/4 and c = 1/64: for every eps > 0, all large Ra and all Nu > 1, the bound Nu <= N coth^2 N with N = (c (Nu - 1) Ra)^(1/3) gives Nu <= (sqrt(c) + eps) Ra^(1/2)."
+    lean: HeatLimit.Paper.large_Ra
+    module: RegistryChallenge
+    status: proved
+  - source: "Devices that satisfy the hypotheses of Theorem 3.2, of Theorems 4.1 and 5.2, and of Proposition 6.6, Sections 3 to 6. One device each for Theorem 3.2, for Theorems 4.1 and 5.2 (one rim, R = infinity, temperature 1 everywhere, so no heat flows) and for Proposition 6.6, each with positive power and no openings. No example for Proposition 3.3, square edges, thin plates, curved walls, Corollary 6.3 or the Boussinesq equations."
+    lean: HeatLimit.Paper.example_without_edges
+    module: RegistryChallenge
+    status: proved
+  - source: "Devices that satisfy the hypotheses of Theorem 3.2, of Theorems 4.1 and 5.2, and of Proposition 6.6, Sections 3 to 6. One device each for Theorem 3.2, for Theorems 4.1 and 5.2 (one rim, R = infinity, temperature 1 everywhere, so no heat flows) and for Proposition 6.6, each with positive power and no openings. No example for Proposition 3.3, square edges, thin plates, curved walls, Corollary 6.3 or the Boussinesq equations."
+    lean: HeatLimit.Paper.example_with_a_rim
+    module: RegistryChallenge
+    status: proved
+  - source: "Devices that satisfy the hypotheses of Theorem 3.2, of Theorems 4.1 and 5.2, and of Proposition 6.6, Sections 3 to 6. One device each for Theorem 3.2, for Theorems 4.1 and 5.2 (one rim, R = infinity, temperature 1 everywhere, so no heat flows) and for Proposition 6.6, each with positive power and no openings. No example for Proposition 3.3, square edges, thin plates, curved walls, Corollary 6.3 or the Boussinesq equations."
+    lean: HeatLimit.Paper.example_two_plates
+    module: RegistryChallenge
+    status: proved
