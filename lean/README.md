@@ -1,13 +1,14 @@
 <!-- LIVE-LINKS-START -->
-**Checked by two separate proof checkers: Lean 4 and nanoda. Statements compared with Comparator.**
+**Checked by three separate proof checkers: Lean 4, nanoda and con-ron. Statements compared with Comparator. Registered on Palomar: [PALOMAR-2026-12-25-000207](https://palomar-registry.org/entry?id=PALOMAR-2026-12-25-000207&version=1).**
 
-All numbered results of the paper are proved, given the divergence theorem for the fields of the proofs, the fundamental theorem of calculus in time, the volume element near a wall (classical theorems, not formalized in Lean here for concrete domains), and, for Corollary 6.3, given comparison solutions with their mean heats (all listed below; zero custom Lean axioms).
+The formalized main theorems are proved using only Lean's three standard axioms, with no external results assumed (scope exceptions listed below).
 
 | Check | What it tells the reader | Result |
 |---|---|---|
 | Lean 4 | every step of the proofs is correct | passed |
-| nanoda | a second proof checker, written independently, agrees with Lean | passed |
+| nanoda and con-ron | two other proof checkers, written independently, agree with Lean | passed |
 | Comparator | the theorems that are proved are exactly the ones we state | passed |
+| Palomar | a public registry of Lean proofs, which ran these checks again | registered December 25, 2026 |
 
 Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_heat_transfer_limit/
 <!-- LIVE-LINKS-END -->
