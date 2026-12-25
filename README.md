@@ -16,6 +16,8 @@ Lean 4 source: https://github.com/david44hello/paper_heat_transfer_limit/tree/ma
 
 Theorem numbers as in version 2 of the paper.
 
+Palomar entry: https://palomar-registry.org/entry?id=PALOMAR-2026-12-25-000207&version=1
+
 Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_heat_transfer_limit/
 
 ## Contents
